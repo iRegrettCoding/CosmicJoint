@@ -10,9 +10,7 @@ const SITE_URL = 'https://shopfluence.pages.dev';
 export default defineConfig({
   site: SITE_URL,
   output: 'static',
-  // Demo sites under /demos/ are concepts: keep them out of the sitemap
-  // (they also carry a noindex tag).
-  integrations: [sitemap({ filter: (page) => !page.includes('/demos/') })],
+  integrations: [sitemap()],
   vite: {
     plugins: [tailwindcss()],
   },

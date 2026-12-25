@@ -1,0 +1,261 @@
+---
+import Arrow from './icons/Arrow.astro';
+
+/** "What would one more sale be worth?" The visitor's own numbers, simple maths, no promises. */
+const sliders = [
+  // `stops` keeps useful values easy to reach on a phone-sized slider
+  { id: 'visitors', label: 'People who visit your site each month', stops: [100, 200, 300, 500, 750, 1000, 1500, 2000, 3000, 5000, 7500, 10000, 15000, 20000], start: 8 },
+  { id: 'extra', label: 'Extra buyers from every 100 visitors', stops: [0.5, 1, 1.5, 2, 2.5, 3, 4, 5], start: 1 },
+  { id: 'value', label: 'What a typical sale is worth', stops: [5, 10, 15, 20, 30, 40, 50, 75, 100, 150, 200, 300, 500, 1000], start: 5, money: true },
+];
+---
+
+<section id="worth" class="worth bg-sun text-navy" data-bar="dark" data-bar-ink="#0F172A" aria-labelledby="worth-title">
+  <canvas class="worth-pile" id="worth-pile" aria-hidden="true"></canvas>
+  <div class="wrap band worth-in">
+    <h2 id="worth-title" class="head" data-reveal>What is one more buyer in a hundred <span class="wide">worth?</span></h2>
+
+    <div class="worth-grid">
+      <form class="worth-form" id="worth-form">
+        {
+          sliders.map((s) => (
+            <div>
+              <div class="flex items-end justify-between gap-6">
+                <label for={`w-${s.id}`} class="max-w-[15em] text-[18px] leading-[1.25] font-semibold">
+                  {s.label}
+                </label>
+                <output for={`w-${s.id}`} class="worth-value">
+                  {(s.money ? '$' : '') + s.stops[s.start].toLocaleString('en-US')}
+                </output>
+              </div>
+              <input
+                id={`w-${s.id}`}
+                type="range"
+                min="0"
+                max={s.stops.length - 1}
+                step="1"
+                value={s.start}
+                data-stops={s.stops.join(',')}
+                data-money={s.money ? '' : undefined}
+              />
+            </div>
+          ))
+        }
+      </form>
+
+      <div class="worth-result">
+        <!-- Read out once, when a slider is let go; the counting digits stay silent -->
+        <p id="worth-say" class="sr-only" role="status"></p>
+        <p class="text-[20px] font-semibold" aria-hidden="true">That would add</p>
+        <p class="worth-total" aria-hidden="true"><span id="worth-total">$1,200</span></p>
+        <p class="lead" aria-hidden="true">
+          a month, or <strong id="worth-year" class="whitespace-nowrap">$14,400</strong> a year.
+        </p>
+      </div>
+    </div>
+
+    <div class="mt-[clamp(36px,7vh,72px)] flex flex-wrap items-center gap-x-14 gap-y-7">
+      <p class="max-w-[38rem] font-medium">
+        <strong id="worth-bags">Every bag is one more order a month.</strong> It's arithmetic, not a forecast. We won't promise you a sales figure, because nobody honestly can. We'll
+        promise you a site designed around getting that next buyer.
+      </p>
+      <a href="#contact" class="cta" style="--cta-bg:var(--navy);--cta-ink:var(--color-sun)">See what we'd build <Arrow /></a>
+    </div>
+  </div>
+</section>
+
+<style>
+  section {
+    --navy: #0f172a;
+    color: var(--navy);
+  }
+  .worth {
+    position: relative;
+    overflow: clip;
+  }
+  .worth-pile {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    touch-action: pan-y;
+  }
+  /* Room at the bottom for the heap; the words sit above it */
+  .worth-in {
+    position: relative;
+    padding-bottom: clamp(230px, 38vh, 400px);
+    pointer-events: none;
+  }
+  .worth-in :is(input, a) {
+    pointer-events: auto;
+  }
+  .worth-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    align-items: center;
+    gap: clamp(40px, 7vw, 120px);
+    margin-top: clamp(40px, 8vh, 88px);
+  }
+  .worth-form {
+    display: grid;
+    gap: clamp(26px, 4vh, 40px);
+  }
+  .worth-value {
+    font-size: 34px;
+    font-weight: 800;
+    font-stretch: 90%;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .worth-result {
+    min-width: 0;
+  }
+  .worth-total {
+    height: clamp(110px, 17vw, 290px);
+    display: flex;
+    align-items: center;
+  }
+  .worth-total span {
+    display: inline-block;
+    font-size: clamp(90px, 15vw, 250px);
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -0.045em;
+    white-space: nowrap;
+  }
+
+  /* Slider: a thick rule with a price-tag handle */
+  input[type='range'] {
+    --fill: 40%;
+    appearance: none;
+    width: 100%;
+    height: 48px;
+    margin-top: 4px;
+    background: linear-gradient(var(--navy), var(--navy)) 0 50% / var(--fill) 6px no-repeat,
+      linear-gradient(rgb(15 23 42 / 0.22), rgb(15 23 42 / 0.22)) 0 50% / 100% 6px no-repeat;
+    cursor: pointer;
+    touch-action: pan-y;
+  }
+  input[type='range']::-webkit-slider-thumb {
+    appearance: none;
+    width: 32px;
+    height: 42px;
+    border: 0;
+    border-radius: 0 0 4px 4px;
+    background: radial-gradient(circle at 50% 11px, var(--color-sun) 4px, transparent 4.5px), var(--color-brand);
+    clip-path: polygon(26% 0, 74% 0, 100% 20%, 100% 100%, 0 100%, 0 20%);
+  }
+  input[type='range']::-moz-range-thumb {
+    width: 32px;
+    height: 42px;
+    border: 0;
+    border-radius: 0 0 4px 4px;
+    background: radial-gradient(circle at 50% 11px, var(--color-sun) 4px, transparent 4.5px), var(--color-brand);
+    clip-path: polygon(26% 0, 74% 0, 100% 20%, 100% 100%, 0 100%, 0 20%);
+  }
+  input[type='range']:focus-visible {
+    outline-color: var(--navy);
+  }
+
+  @media (max-width: 900px) {
+    .worth-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .worth-total {
+      height: 32vw;
+    }
+  }
+</style>
+
+<script>
+  import { fitLine, reducedMotion } from '../scripts/elastic';
+  import type { Pile } from '../scripts/pile';
+
+  const form = document.querySelector<HTMLFormElement>('#worth-form')!;
+  const total = document.querySelector<HTMLElement>('#worth-total')!;
+  const year = document.querySelector<HTMLElement>('#worth-year')!;
+  const inputs = [...form.querySelectorAll<HTMLInputElement>('input')];
+  const still = reducedMotion();
+  const money = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;
+
+  const read = (input: HTMLInputElement) => Number(input.dataset.stops!.split(',')[input.valueAsNumber]);
+
+  // The heap of bags arrives with the section, not with the page.
+  let pile: Pile | null = null;
+  let bags = 0;
+  const heap = () => {
+    const [visitors, extra] = inputs.map(read);
+    const orders = Math.round((visitors * extra) / 100);
+    // Past 120 bags, each one stands for several orders.
+    const each = [1, 2, 5, 10].find((n) => orders / n <= 120) ?? 20;
+    bags = Math.round(orders / each);
+    document.querySelector('#worth-bags')!.textContent =
+      each === 1 ? 'Every bag is one more order a month.' : `Every bag is ${each} more orders a month.`;
+    pile?.set(bags);
+  };
+  const canvas = document.querySelector<HTMLCanvasElement>('#worth-pile')!;
+  if (!still) {
+    new IntersectionObserver(
+      async ([entry], io) => {
+        if (!entry.isIntersecting) return;
+        io.disconnect();
+        const { Pile } = await import('../scripts/pile');
+        pile = new Pile(canvas);
+        pile.set(bags);
+      },
+      { rootMargin: '0px 0px -30% 0px' },
+    ).observe(canvas);
+  }
+
+  let shown = 1200;
+  let goal = 1200;
+  let running = false;
+
+  const draw = () => {
+    total.textContent = money(shown);
+    const box = total.parentElement!;
+    fitLine(total, box.clientWidth, box.clientHeight * 1.12);
+  };
+
+  // Count towards the new total rather than jumping to it.
+  const tick = () => {
+    shown += (goal - shown) * 0.2;
+    if (Math.abs(goal - shown) < Math.max(0.5, goal * 0.002)) shown = goal;
+    draw();
+    if (shown === goal) running = false;
+    else requestAnimationFrame(tick);
+  };
+
+  const update = () => {
+    for (const input of inputs) {
+      const value = read(input);
+      const text = ('money' in input.dataset ? '$' : '') + value.toLocaleString('en-US');
+      input.previousElementSibling!.querySelector('output')!.textContent = text;
+      input.setAttribute('aria-valuetext', text);
+      input.style.setProperty('--fill', `${(input.valueAsNumber / Number(input.max)) * 100}%`);
+    }
+    const [visitors, extra, value] = inputs.map(read);
+    goal = ((visitors * extra) / 100) * value;
+    heap();
+    year.textContent = money(goal * 12);
+    if (still) {
+      shown = goal;
+      draw();
+    } else if (!running) {
+      running = true;
+      requestAnimationFrame(tick);
+    }
+  };
+
+  form.addEventListener('input', update);
+  form.addEventListener('change', () => {
+    document.querySelector('#worth-say')!.textContent =
+      `That would add ${money(goal)} a month, or ${money(goal * 12)} a year.`;
+  });
+  form.addEventListener('submit', (e) => e.preventDefault());
+  document.fonts.ready.then(() => {
+    update();
+    draw();
+    new ResizeObserver(draw).observe(total.parentElement!);
+  });
+</script>

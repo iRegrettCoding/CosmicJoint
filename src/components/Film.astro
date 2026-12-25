@@ -1,0 +1,811 @@
+---
+/**
+ * The opening: one day in the life of the visitor's shop, told by scrolling.
+ *
+ * The 3D street is drawn by src/scripts/world/. This file holds the words and
+ * turns the scroll position into `p` (0 to 8.2), which decides everything.
+ * How much scrolling each part takes is set by PACE and `holds` below.
+ * Each caption shows between its `from` and `to`.
+ *
+ * Without WebGL or JavaScript the section is a normal hero followed by the
+ * captions as a list.
+ */
+import Arrow from './icons/Arrow.astro';
+
+const lines = [
+  { key: 'a', words: [{ text: 'Websites', cls: '' }] },
+  { key: 'b', words: [{ text: 'built to', cls: '' }, { text: 'sell.', cls: 'text-blush' }] },
+];
+
+/**
+ * Pacing, in hundredths of a screen height.
+ * PACE:  scrolling per step of the story while the camera is moving.
+ *        Bigger = slower.
+ * holds: where the story stops so the words can be read. Between the two
+ *        points only the camera drifts; `rest` is how much scrolling that takes.
+ */
+const PACE = 105;
+const END = 8.2;
+const holds = [
+  { from: 0.66, to: 0.8, rest: 45 }, // This is your shop.
+  { from: 1.3, to: 1.5, rest: 70 }, // So is this.
+  { from: 2.3, to: 2.48, rest: 70 }, // The sign
+  { from: 3.25, to: 3.43, rest: 70 }, // The window
+  { from: 4.42, to: 4.58, rest: 70 }, // The door
+  { from: 5.1, to: 5.26, rest: 70 }, // The pin
+  { from: 6.2, to: 6.32, rest: 45 }, // Six o'clock.
+  { from: 7.15, to: 7.35, rest: 75 }, // Almost everyone.
+];
+/** [story point, scrolling needed to reach it] */
+const stops: [number, number][] = [[0, 0]];
+for (const h of holds) {
+  const [p, y] = stops[stops.length - 1];
+  const arrive = y + (h.from - p) * PACE;
+  stops.push([h.from, arrive], [h.to, arrive + h.rest]);
+}
+const [lastP, lastY] = stops[stops.length - 1];
+const inside = lastY + (7.98 - lastP) * PACE; // through the window, everything pink
+stops.push([7.98, inside], [END, inside + 8]);
+const total = stops[stops.length - 1][1];
+/** The menu's "What we do" lands on the sign, where the holds for it begin */
+const partsAt = stops.find(([p]) => p === 2.3)![1] + 20;
+
+const captions = [
+  { from: 0.42, to: 0.96, title: 'This is', wide: 'your shop.' },
+  {
+    from: 1.06,
+    to: 1.78,
+    title: 'So is',
+    wide: 'this.',
+    text: "A website isn't a brochure. It's the branch that never closes, and anyone in the world can walk in.",
+  },
+  {
+    from: 2.12,
+    to: 2.88,
+    title: 'A sign people',
+    wide: 'remember.',
+    text: 'Design that looks like your business, not like a template with your logo dropped in.',
+    does: ['Design', 'Branding', 'Writing'],
+  },
+  {
+    from: 3.08,
+    to: 3.84,
+    title: 'A window that',
+    wide: 'stops them.',
+    text: 'Your best things up front, with proper photos and real prices, so looking turns into wanting.',
+    does: ['Product catalogue', 'Photo galleries', 'Offers'],
+  },
+  {
+    from: 4.04,
+    to: 4.76,
+    title: 'A door that',
+    wide: 'opens easily.',
+    text: 'One obvious next step on every screen: order it, book it or ask about it. Nobody hunts for your number.',
+    does: ['WhatsApp orders', 'Bookings', 'Enquiry forms'],
+  },
+  {
+    from: 4.94,
+    to: 5.62,
+    title: 'And a pin',
+    wide: 'on the map.',
+    text: 'Pages Google can read and a proper Business Profile, so people nearby can find you.',
+    does: ['Local SEO', 'Google Business Profile', 'Fast loading'],
+  },
+  { from: 5.98, to: 6.7, title: "Six o'clock.", wide: 'Everyone shuts.', top: true },
+  {
+    from: 6.96,
+    to: 7.72,
+    title: 'Well, almost',
+    wide: 'everyone.',
+    text: "Someone just bought from you in their pyjamas. We keep the lights on, so you don't have to.",
+    does: ['Hosting', 'Updates', 'Care'],
+  },
+];
+---
+
+<section id="top" class="film text-white" data-bar="dark" data-bar-clear data-on-dark data-stops={JSON.stringify(stops)} style={`--total:${total};--parts:${partsAt}`} aria-labelledby="hero-title">
+  <!-- Menu link target: the moment the shop's parts are explained -->
+  <span id="parts" class="film-mark" aria-hidden="true"></span>
+
+  <div class="film-stage">
+    <h1 id="hero-title" class="hero-title wrap">
+      <span class="sr-only">Websites built to sell.</span>
+      <span class="hero-lines" aria-hidden="true">
+        {
+          lines.map((line) => (
+            <span class={`hero-line hero-line-${line.key}`}>
+              {line.words.map((w) => (
+                <span class:list={['hero-word', w.cls]}>
+                  {[...w.text].map((ch) => (
+                    <span class="hero-letter">{ch === ' ' ? '\u00a0' : ch}</span>
+                  ))}
+                </span>
+              ))}
+            </span>
+          ))
+        }
+      </span>
+    </h1>
+
+    <div class="film-canvas" aria-hidden="true"></div>
+
+    <!-- Keeps the menu (and, on phones, the captions) readable over the scene -->
+    <div class="film-fade" aria-hidden="true"></div>
+    <div class="film-fade film-fade-low" aria-hidden="true"></div>
+    <!-- Darkens the neighbours behind the night caption -->
+    <div class="film-scrim" aria-hidden="true"></div>
+
+    <div class="film-hero wrap">
+      <p class="lead">
+        We build websites that bring in orders, bookings and enquiries. Try it: put your name up.
+      </p>
+      <form class="film-name" id="film-name">
+        <label for="hero-name" class="sr-only">What's your business called?</label>
+        <input id="hero-name" type="text" maxlength="26" autocomplete="organization" placeholder="Your business name" />
+        <button type="submit" class="cta">Free demo <Arrow /></button>
+      </form>
+      <p class="film-offer">$0 until you like it.</p>
+    </div>
+
+    <ol class="film-captions wrap">
+      {
+        captions.map((c) => (
+          <li class:list={['film-caption', c.top && 'film-caption-top']} data-from={c.from} data-to={c.to}>
+            <h2>
+              {c.title} <span>{c.wide}</span>
+            </h2>
+            {c.text && <p class="lead">{c.text}</p>}
+            {c.does && (
+              <ul>
+                {c.does.map((d) => (
+                  <li>{d}</li>
+                ))}
+              </ul>
+            )}
+          </li>
+        ))
+      }
+    </ol>
+
+    <p class="film-clock wrap" aria-hidden="true">
+      <span><b id="film-time">9:00</b> <i id="film-half">am</i></span>
+      <span class="film-orders" id="film-orders" hidden><b>0</b> orders since closing</span>
+    </p>
+    <div class="film-flood" aria-hidden="true"></div>
+  </div>
+</section>
+
+<script is:inline>
+  // Decided before the page draws, so nothing moves when the 3D arrives.
+  if (window.WebGL2RenderingContext) document.getElementById('top').dataset.live = '';
+</script>
+
+<style>
+  .film {
+    position: relative;
+    margin-top: calc(var(--header-h, 76px) * -1);
+    background: var(--color-brand);
+  }
+  .film[data-live] {
+    /* The whole story's scrolling, worked out from the pacing above */
+    height: calc(100svh + var(--total) * var(--unit));
+    --unit: 1svh;
+  }
+  .film-mark {
+    position: absolute;
+    top: calc(var(--parts) * var(--unit, 0px));
+  }
+  .film-stage {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
+    padding-top: var(--header-h, 76px);
+    overflow: hidden;
+  }
+  .film[data-live] .film-stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+  }
+  .film-canvas {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    touch-action: pan-y;
+  }
+  .film-canvas :global(canvas) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* --- Headline --------------------------------------------------------- */
+  .hero-title {
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: default;
+  }
+  .hero-lines {
+    display: block;
+    container-type: inline-size;
+  }
+  .hero-line {
+    display: block;
+    white-space: nowrap;
+    line-height: 0.86;
+  }
+  /* Starting widths are close to what the script works out, so nothing jumps */
+  .hero-line-a {
+    font-size: min(20.4cqw, 34svh);
+    font-stretch: 108%;
+  }
+  /* The second line leaves room for the shop beside it */
+  .hero-line-b {
+    display: flex;
+    width: 61%;
+    margin-top: 0.04em;
+    font-size: min(10.4cqw, 21svh);
+    font-stretch: 95%;
+  }
+  .hero-line-b .hero-word + .hero-word {
+    margin-left: 0.16em;
+  }
+  .hero-letter {
+    display: inline-block;
+  }
+
+  /* --- Hero copy ----------------------------------------------------------- */
+  .film-hero {
+    position: relative;
+    z-index: 2;
+    margin-top: auto;
+    padding-bottom: clamp(28px, 6vh, 64px);
+    pointer-events: none;
+  }
+  .film-hero > * {
+    pointer-events: auto;
+  }
+  .film-hero .lead {
+    max-width: 24em;
+  }
+  .film-name {
+    display: flex;
+    width: min(100%, 520px);
+    margin-top: 20px;
+    padding: 6px;
+    border-radius: 14px;
+    background: #fff;
+  }
+  .film-name input {
+    flex: 1;
+    min-width: 0;
+    padding: 0 16px;
+    border: 0;
+    background: none;
+    color: #0f172a;
+    font-size: 19px;
+    font-weight: 700;
+  }
+  .film-name input::placeholder {
+    color: #5b6b87;
+    opacity: 1;
+  }
+  .film-name input:focus {
+    outline: none;
+  }
+  .film-name:focus-within {
+    box-shadow: 0 0 0 4px var(--color-blush);
+  }
+  .film-name .cta {
+    --cta-bg: #0f172a;
+    --cta-ink: #fff;
+    min-height: 54px;
+    padding-inline: 20px;
+    border-radius: 9px;
+  }
+  .film-offer {
+    margin-top: 14px;
+    font-weight: 700;
+  }
+
+  /* --- Captions ------------------------------------------------------------- */
+  .film-caption h2 {
+    font-size: clamp(40px, 5.9vw, 100px);
+    font-weight: 800;
+    font-stretch: 70%;
+    line-height: 0.92;
+    letter-spacing: -0.028em;
+    word-spacing: 0.06em;
+  }
+  .film-caption h2 span {
+    display: block;
+    font-size: 0.74em;
+    line-height: 1.06;
+    font-stretch: 122%;
+    letter-spacing: -0.045em;
+    white-space: nowrap;
+  }
+  .film-caption .lead {
+    max-width: 22em;
+    margin-top: 1.1em;
+  }
+  .film-caption ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 24px;
+    max-width: 30rem;
+    margin-top: 22px;
+    font-weight: 700;
+    color: var(--color-mint);
+  }
+  .film[data-live] .film-captions {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+  }
+  .film[data-live] .film-caption {
+    position: absolute;
+    top: 50%;
+    max-width: 43%;
+    translate: 0 -50%;
+    visibility: hidden;
+    opacity: 0;
+    transition:
+      opacity 0.3s,
+      visibility 0.3s;
+  }
+  .film[data-live] .film-caption-top {
+    top: calc(var(--header-h, 76px) + 4vh);
+    max-width: none;
+    translate: 0 0;
+  }
+  .film[data-live] .film-caption-top h2 {
+    font-size: clamp(44px, min(8vw, 14.5svh), 128px);
+  }
+  .film[data-live] .film-caption :is(h2, .lead, ul) {
+    transform: translateY(36px);
+    transition: transform 0.9s var(--ease-out);
+  }
+  .film[data-live] .film-caption h2 span {
+    font-stretch: 62%;
+    transition: font-stretch 1s var(--ease-out) 0.05s;
+  }
+  .film[data-live] .film-caption[data-on] {
+    visibility: visible;
+    opacity: 1;
+  }
+  .film[data-live] .film-caption[data-on] :is(h2, .lead, ul) {
+    transform: none;
+  }
+  .film[data-live] .film-caption[data-on] .lead {
+    transition-delay: 0.07s;
+  }
+  .film[data-live] .film-caption[data-on] ul {
+    transition-delay: 0.14s;
+  }
+  .film[data-live] .film-caption[data-on] h2 span {
+    font-stretch: 122%;
+  }
+  /* Without the 3D: a plain list under the hero */
+  .film:not([data-live]) .film-captions {
+    display: grid;
+    gap: 72px;
+    padding-block: 72px;
+  }
+
+  /* --- Clock ------------------------------------------------------------------ */
+  .film-clock {
+    display: none;
+  }
+  .film[data-live] .film-clock {
+    position: absolute;
+    inset: auto 0 clamp(20px, 4.5vh, 44px);
+    z-index: 2;
+    display: flex;
+    align-items: baseline;
+    gap: 28px;
+    opacity: 0;
+    transition: opacity 0.4s;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+  }
+  .film[data-live] .film-clock[data-on] {
+    opacity: 1;
+  }
+  .film-clock b {
+    font-size: 38px;
+    font-weight: 800;
+    font-stretch: 80%;
+    letter-spacing: -0.02em;
+  }
+  .film-clock i {
+    font-style: normal;
+  }
+  .film-orders {
+    color: var(--color-mint);
+  }
+
+  .film-fade {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(180deg, var(--sky) 40px, transparent 128px);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .film-fade-low {
+    display: none;
+  }
+  .film:not([data-live]) :is(.film-fade, .film-scrim) {
+    display: none;
+  }
+  .film:not([data-live]) .film-hero {
+    margin-top: 32px;
+  }
+  .film-scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(90deg, #0d1330 12%, rgb(13 19 48 / 0.72) 32%, transparent 52%);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .film-flood {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    background: var(--color-blush);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* Short laptop screens */
+  @media (min-width: 1000px) and (max-height: 780px) {
+    .hero-line-a {
+      font-size: min(20.4cqw, 33svh);
+    }
+    .film-hero {
+      padding-bottom: 22px;
+    }
+    .film-hero .lead {
+      font-size: 18px;
+    }
+    .film-name {
+      margin-top: 14px;
+    }
+  }
+
+  /* Phones and upright tablets: a three-line poster, the shop under it, words at
+     the bottom (same query as `upright` in the script) */
+  @media (max-width: 760px), (max-width: 1000px) and (orientation: portrait) {
+    .film[data-live] {
+      --unit: 0.92svh;
+    }
+    .hero-line-a {
+      font-size: min(20.6cqw, 13svh);
+    }
+    .hero-line-b {
+      display: block;
+      width: auto;
+      margin-top: 0;
+      font-size: min(27cqw, 16svh);
+      font-stretch: 86%;
+    }
+    .hero-line-b .hero-word {
+      display: block;
+    }
+    .hero-line-b .hero-word + .hero-word {
+      margin-left: 0;
+      font-size: 38cqw;
+      line-height: 0.8;
+      font-stretch: 100%;
+    }
+    .film-fade-low {
+      display: block;
+      background: linear-gradient(0deg, var(--sky) 30%, transparent 46%);
+    }
+    .film-scrim {
+      background: linear-gradient(0deg, #0d1330 24%, rgb(13 19 48 / 0.7) 42%, transparent 58%);
+    }
+    .film-hero {
+      padding-bottom: 38px;
+    }
+    .film-hero .lead {
+      max-width: 23em;
+      font-size: 17px;
+      line-height: 1.35;
+    }
+    .film-name {
+      margin-top: 14px;
+    }
+    .film-name .cta {
+      min-height: 48px;
+      padding-inline: 15px;
+      font-size: 16px;
+    }
+    .film-name input {
+      padding-inline: 12px;
+      font-size: 17px;
+    }
+    .film-offer {
+      margin-top: 10px;
+    }
+    .film[data-live] .film-caption {
+      top: auto;
+      right: 20px;
+      bottom: 84px;
+      left: 20px;
+      max-width: none;
+      translate: 0 0;
+    }
+    .film-caption h2 {
+      font-size: clamp(38px, 11.4vw, 84px);
+    }
+    .film[data-live] .film-caption-top {
+      top: calc(var(--header-h, 68px) + 2vh);
+      bottom: auto;
+    }
+    .film[data-live] .film-caption-top h2 {
+      font-size: clamp(40px, 13vw, 100px);
+    }
+    .film-caption .lead {
+      margin-top: 0.7em;
+      font-size: 17px;
+    }
+    .film-caption ul {
+      gap: 2px 18px;
+      margin-top: 12px;
+      padding-right: 60px;
+      font-size: 16px;
+    }
+    .film[data-live] .film-clock {
+      bottom: 18px;
+      gap: 16px;
+      padding-right: 88px;
+    }
+    .film-clock b {
+      font-size: 30px;
+    }
+  }
+  /* Narrow phones: room for the whole placeholder */
+  @media (max-width: 385px) {
+    .film-name input {
+      padding-inline: 9px 4px;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+    }
+    .film-name .cta {
+      gap: 0.4em;
+      padding-inline: 11px;
+      font-size: 15px;
+    }
+  }
+</style>
+
+<script>
+  import { ElasticLine, reducedMotion } from '../scripts/elastic';
+  import { bindName } from '../scripts/shop-state';
+  import { loadWorld, perform } from '../scripts/world/shared';
+
+  const film = document.querySelector<HTMLElement>('.film')!;
+  const stage = film.querySelector<HTMLElement>('.film-stage')!;
+  const title = film.querySelector<HTMLElement>('.hero-title')!;
+  const heroCopy = film.querySelector<HTMLElement>('.film-hero')!;
+  const still = reducedMotion();
+  const upright = matchMedia('(max-width: 760px), (max-width: 1000px) and (orientation: portrait)');
+
+  // ---- The visitor's name goes on the sign ------------------------------------
+  const nameInput = film.querySelector<HTMLInputElement>('#hero-name')!;
+  bindName(nameInput);
+  film.querySelector('#film-name')!.addEventListener('submit', (e) => {
+    e.preventDefault();
+    document.querySelector('#contact')!.scrollIntoView();
+  });
+
+  // ---- Headline: letters stretch under the pointer --------------------------------
+  let lines: ElasticLine[] = [];
+  const rows = [...film.querySelectorAll<HTMLElement>('.hero-line')];
+  const buildLines = () => {
+    const [a, b] = rows;
+    const els = upright.matches ? [a, ...b.querySelectorAll<HTMLElement>('.hero-word')] : [a, b];
+    lines = els.map((el) => new ElasticLine(el, [...el.querySelectorAll<HTMLElement>('.hero-letter')]));
+  };
+  let pointer: { x: number; line: number } | null = null;
+  let amp = 0;
+  let at = 0.5;
+  let age = 0;
+
+  const drawLines = (dt: number, p: number) => {
+    age += dt;
+    amp += ((pointer ? 1 : 0) - amp) * Math.min(1, dt * 7);
+    if (pointer) at += (pointer.x - at) * Math.min(1, dt * 12);
+    // Scrolling squeezes the lines shut and slides them apart.
+    const leave = Math.min(1, p / 0.42);
+    title.style.visibility = leave >= 1 ? 'hidden' : 'visible';
+    if (leave >= 1) return;
+    lines.forEach((line, i) => {
+      const t = Math.min(1, Math.max(0, (age - 0.1 - i * 0.12) / 1.1));
+      const open = (1 - (1 - t) ** 4) * (1 - leave);
+      const near = pointer ? 1 - Math.min(1, Math.abs(pointer.line - i) * 0.72) : 1;
+      const idle = age > 1.6 ? Math.min(1, (age - 1.6) / 2) * 0.42 : 0;
+      if (amp > 0.02) line.draw(at, amp * near, open);
+      else line.draw(0.5 + 0.62 * Math.sin(age * 0.55 + i * 1.7), idle, open);
+      line.el.style.transform = `translateX(${(i % 2 ? 1 : -1) * leave ** 2 * 110}vw)`;
+    });
+  };
+
+  title.addEventListener('pointermove', (e) => {
+    const r = title.getBoundingClientRect();
+    const line = lines.findIndex((l) => e.clientY < l.el.getBoundingClientRect().bottom);
+    pointer = { x: (e.clientX - r.left) / r.width, line: line < 0 ? lines.length - 1 : line };
+  });
+  for (const type of ['pointerleave', 'pointercancel'] as const) title.addEventListener(type, () => (pointer = null));
+
+  // ---- Scroll position → the story ------------------------------------------------
+  const captions = [...film.querySelectorAll<HTMLElement>('.film-caption')].map((el) => ({
+    el,
+    from: Number(el.dataset.from),
+    to: Number(el.dataset.to),
+  }));
+  const clock = film.querySelector<HTMLElement>('.film-clock')!;
+  const time = document.getElementById('film-time')!;
+  const half = document.getElementById('film-half')!;
+  const scrim = film.querySelector<HTMLElement>('.film-scrim')!;
+  const [fade, low] = film.querySelectorAll<HTMLElement>('.film-fade');
+  const flood = film.querySelector<HTMLElement>('.film-flood')!;
+  const orders = document.getElementById('film-orders')!;
+
+  /** Minutes after midnight at each point of the story */
+  const HOURS = [[0.4, 540], [2.5, 620], [3.4, 750], [4.4, 910], [5.3, 1025], [6.0, 1078], [6.4, 1086], [6.75, 1290], [7.3, 1574], [8.2, 1586]];
+  const minutesAt = (p: number) => {
+    let i = 0;
+    while (i < HOURS.length - 2 && p > HOURS[i + 1][0]) i++;
+    const [a, x] = HOURS[i];
+    const [b, y] = HOURS[i + 1];
+    return x + (y - x) * Math.min(1, Math.max(0, (p - a) / (b - a)));
+  };
+
+  const words = (p: number) => {
+    const hero = Math.min(1, p / 0.3);
+    heroCopy.style.opacity = String(1 - hero);
+    heroCopy.style.transform = `translateY(${-hero * 60}px)`;
+    heroCopy.toggleAttribute('inert', hero > 0.5);
+    heroCopy.style.visibility = hero >= 1 ? 'hidden' : 'visible';
+    for (const c of captions) c.el.toggleAttribute('data-on', p >= c.from && p < c.to);
+
+    // (The street's own caption says what time it is.)
+    clock.toggleAttribute('data-on', p > 0.42 && p < 7.9 && Math.abs(p - 6.33) > 0.42);
+    const m = Math.round(minutesAt(p));
+    const h = Math.floor(m / 60) % 24;
+    if (m !== minute) {
+      minute = m;
+      time.textContent = `${h % 12 || 12}:${String(m % 60).padStart(2, '0')}`;
+      half.textContent = h < 12 ? 'am' : 'pm';
+    }
+    if (p < 6.5) {
+      sold = 0;
+      orders.hidden = true;
+    }
+    // Not over the headline, and not under the street, whose caption is at the top
+    const shown = Math.min(1, Math.max(0, (p - 0.36) / 0.14));
+    fade.style.opacity = String(shown);
+    low.style.opacity = String(Math.min(shown, Math.max(0, Math.abs(p - 6.3) / 0.2 - 2)));
+    scrim.style.opacity = String(Math.min(1, Math.max(0, Math.min((p - 6.75) / 0.25, (7.84 - p) / 0.14))));
+    flood.style.opacity = String(Math.min(1, Math.max(0, (p - 7.82) / 0.14)));
+  };
+  let sold = 0;
+  let minute = -1;
+
+  /** No 3D: an ordinary hero with the captions listed under it. */
+  const plain = () => {
+    delete film.dataset.live;
+    delete film.dataset.barClear;
+    dispatchEvent(new Event('bar:refresh'));
+    lines.forEach((l) => l.draw(null, 0));
+  };
+
+  const run = async () => {
+    await document.fonts.load('800 100px "Archivo Variable"');
+    buildLines();
+    let width = innerWidth;
+    addEventListener('resize', () => {
+      // Phones fire "resize" when the address bar hides; only width matters there.
+      if (innerWidth === width && upright.matches) return;
+      width = innerWidth;
+      buildLines();
+    });
+    if (film.dataset.live === undefined) {
+      plain();
+      return;
+    }
+
+    // Let the page settle first; the headline is already up.
+    if (!still) lines.forEach((l) => l.draw(null, 0, 0));
+    const [world, { skyAt }] = await Promise.all([loadWorld(), import('../scripts/world/world')]);
+    if (!world) {
+      plain();
+      return;
+    }
+    // A link straight to a section was measured before this one had its height.
+    if (location.hash.length > 1) document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' });
+
+    const stops: [number, number][] = JSON.parse(film.dataset.stops!);
+    const total = stops[stops.length - 1][1];
+    /** The story point for the current scroll position */
+    const where = () => {
+      const run = film.offsetHeight - innerHeight;
+      const y = Math.min(1, Math.max(0, -film.getBoundingClientRect().top / run)) * total;
+      let i = 1;
+      while (i < stops.length - 1 && y > stops[i][1]) i++;
+      const [p0, y0] = stops[i - 1];
+      const [p1, y1] = stops[i];
+      return p0 + ((p1 - p0) * (y - y0)) / (y1 - y0);
+    };
+    let p = where();
+    const headerCta = document.querySelector<HTMLElement>('.bar-cta');
+    let y = scrollY;
+    let sky = '';
+    world.onOrder = () => {
+      sold += 1;
+      orders.hidden = false;
+      orders.querySelector('b')!.textContent = String(sold);
+    };
+
+    perform(world, film.querySelector<HTMLElement>('.film-canvas')!, (dt, now) => {
+      const goal = where();
+      world.nudge((scrollY - y) * 0.004);
+      y = scrollY;
+      const gap = goal - p;
+      if (still || Math.abs(gap) > 3) {
+        p = goal;
+      } else {
+        // Glide there. However hard someone flicks, a transition is never faster
+        // than this, unless the story is falling behind or about to leave the screen.
+        const top = (1.15 + Math.max(0, Math.abs(gap) - 0.9) * 4) * (goal > 8 ? 3 : 1);
+        const step = gap * (1 - Math.exp(-dt * 5));
+        p += Math.max(-top * dt, Math.min(top * dt, step));
+      }
+      const next = p > 7.92 ? '#FFB3DA' : skyAt(p);
+      if (next !== sky) {
+        sky = next;
+        // Set only where it's used: on a parent it would restyle everything inside, every frame.
+        film.style.backgroundColor = sky;
+        for (const el of [fade, low]) el.style.setProperty('--sky', sky);
+        headerCta?.style.setProperty('--bar-cta', sky);
+        // Once the pink floods in, the header's writing turns dark.
+        const ink = p > 7.92 ? '#0F172A' : '#FFFFFF';
+        if (film.dataset.barInk !== ink) {
+          film.dataset.barInk = ink;
+          dispatchEvent(new Event('bar:refresh'));
+        }
+      }
+      if (!still) drawLines(dt, p);
+      else title.style.visibility = p > 0.3 ? 'hidden' : 'visible';
+      words(p);
+      world.film(p, dt, now);
+    });
+
+    // ---- Pointer: the view leans, the shop can be poked --------------------------------
+    let looked = 0;
+    stage.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      const x = (e.clientX / innerWidth) * 2 - 1;
+      const y = (e.clientY / innerHeight) * 2 - 1;
+      world.setPointer(x, y);
+      if (e.timeStamp - looked > 90) {
+        looked = e.timeStamp;
+        stage.style.cursor = world.hits(x, y) ? 'pointer' : '';
+      }
+    });
+    stage.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('a, button, input, form')) return;
+      if (p < 7.7 && world.hits((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1)) world.poke();
+    });
+  };
+  run();
+</script>

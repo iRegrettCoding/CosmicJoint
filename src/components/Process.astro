@@ -1,32 +1,222 @@
 ---
-const steps = [
-  { title: 'We study the business', text: 'We talk with the owner about what they sell and who their customers are.' },
-  { title: 'We design a free demo', text: 'We build a preview first, so the owner sees it before paying anything.' },
-  { title: 'We polish and launch', text: 'We add their photos and changes, connect the domain and go live.' },
-  { title: 'We look after it', text: 'We handle updates, fixes and hosting for as long as the site runs.' },
+import { site } from '../data/site';
+
+/** How it works, printed as a till receipt: nothing to pay until the tear line. */
+const free = [
+  { title: 'We talk', text: 'You tell us what you sell and who buys it.' },
+  { title: 'We build your demo', text: 'A working site, usually in 2 to 3 days.' },
+  { title: 'You try it', text: 'Tap around. Show a friend. Say no if you like.' },
+];
+const paid = [
+  { title: 'We polish and launch', text: 'Your photos, your domain. Live in about a week.', cost: 'Fixed quote' },
+  { title: 'We look after it', text: 'Hosting, fixes and updates.', cost: 'Small yearly fee' },
 ];
 ---
 
-<section id="process" class="spot-surface" aria-labelledby="process-title">
-  <div class="page-container flex flex-col gap-11 py-24">
-    <div class="max-w-[680px]" data-reveal>
-      <div class="eyebrow text-brand-ink">How it works</div>
-      <h2 id="process-title" class="section-title mt-2">
-        How we take a business from first message to live website
-      </h2>
+<section id="process" class="bg-ice text-ink" data-bar="light" aria-labelledby="process-title">
+  <div class="wrap band process-grid">
+    <div class="process-head">
+      <h2 id="process-title" class="head" data-reveal>See it first. Then decide if it's worth <span class="wide">paying for.</span></h2>
+      <p class="lead mt-8 max-w-[30rem]" data-reveal>
+        Most studios want a deposit before you've seen a thing. We build first, at our own cost, because a real demo
+        answers more than any sales call.
+      </p>
     </div>
-    <ol class="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-6" data-reveal-stagger>
-      {
-        steps.map((s, i) => (
-          <li class="group flex flex-col gap-2.5 border-t-3 border-brand pt-5">
-            <span class="font-display text-[15px] font-bold text-brand-ink transition-[letter-spacing] duration-300 ease-soft group-hover:tracking-[0.08em]">
-              STEP {i + 1}
-            </span>
-            <h3 class="text-[21px] transition-colors duration-200 group-hover:text-brand-ink">{s.title}</h3>
-            <p class="text-[15px] text-slate-600">{s.text}</p>
-          </li>
-        ))
-      }
-    </ol>
+
+    <div class="till" id="till">
+      <div class="slot" aria-hidden="true"></div>
+      <div class="paper-window">
+        <div class="paper">
+          <p class="paper-name">{site.name}</p>
+          <p class="text-center">{site.location}</p>
+          <ol class="mt-6">
+            {
+              free.map((s) => (
+                <li class="line">
+                  <span>
+                    <b>{s.title}</b>
+                    <br />
+                    {s.text}
+                  </span>
+                  <span class="cost">$0</span>
+                </li>
+              ))
+            }
+          </ol>
+          <p class="sum"><span>To pay so far</span><span>$0</span></p>
+          <p class="tear"><span>Only if you say yes</span></p>
+          <ol start={free.length + 1}>
+            {
+              paid.map((s) => (
+                <li class="line">
+                  <span>
+                    <b>{s.title}</b>
+                    <br />
+                    {s.text}
+                  </span>
+                  <span class="cost cost-small">{s.cost}</span>
+                </li>
+              ))
+            }
+          </ol>
+          <p class="mt-7 text-center font-bold">Thank you for looking first.</p>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
+
+<style>
+  .process-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: clamp(48px, 6vw, 112px);
+    align-items: start;
+  }
+  .process-head {
+    position: sticky;
+    top: calc(var(--header-h, 76px) + 6vh);
+  }
+  .process-head .head {
+    font-size: clamp(46px, 6.6vw, 108px);
+  }
+
+  .till {
+    width: 100%;
+    max-width: 470px;
+    margin-inline: auto;
+  }
+  .slot {
+    position: relative;
+    z-index: 1;
+    height: 26px;
+    border-radius: 13px;
+    background: var(--color-brand);
+  }
+  .slot::after {
+    content: '';
+    position: absolute;
+    inset: 9px 18px;
+    border-radius: 4px;
+    background: #0b1a45;
+  }
+  .paper-window {
+    margin: -13px 24px 0;
+    overflow: hidden;
+  }
+  .paper {
+    padding: 48px clamp(20px, 7%, 34px) 44px;
+    background: #fff;
+    color: #0f172a;
+    font-size: 16px;
+    line-height: 1.4;
+    /* Torn edge */
+    --z: 9px;
+    mask:
+      linear-gradient(#000 0 0) top / 100% calc(100% - var(--z)) no-repeat,
+      conic-gradient(from -45deg at 50% 100%, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(var(--z) * 2) var(--z) repeat-x;
+  }
+  .paper-name {
+    font-family: var(--font-logo);
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.1;
+    text-align: center;
+  }
+  .line {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    padding-block: 13px;
+  }
+  .line b {
+    font-size: 20px;
+    font-weight: 800;
+    font-stretch: 88%;
+  }
+  .cost {
+    flex: none;
+    font-size: 22px;
+    font-weight: 800;
+  }
+  .cost-small {
+    font-size: 16px;
+    line-height: 28px;
+  }
+  .sum {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-top: 10px;
+    padding-top: 14px;
+    border-top: 3px solid;
+    font-size: 21px;
+    font-weight: 800;
+  }
+  .sum span:last-child {
+    font-size: 62px;
+    font-weight: 900;
+    line-height: 1;
+    color: var(--color-stamp);
+  }
+  .tear {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 22px -40px 10px;
+    font-weight: 700;
+    color: #475569;
+  }
+  .tear::before,
+  .tear::after {
+    content: '';
+    flex: 1;
+    border-top: 2px dashed #94a3b8;
+  }
+
+  /* Printing: the paper feeds out line by line, like a till */
+  .till[data-print='wait'] .paper {
+    transform: translateY(-101%);
+  }
+  .till[data-print='go'] .paper {
+    animation: feed 2.6s steps(26) both;
+  }
+  @keyframes feed {
+    from {
+      transform: translateY(-101%);
+    }
+    to {
+      transform: none;
+    }
+  }
+
+  @media (max-width: 900px) {
+    .process-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .process-head {
+      position: static;
+    }
+    .paper-window {
+      margin-inline: 12px;
+    }
+  }
+</style>
+
+<script>
+  import { reducedMotion } from '../scripts/elastic';
+
+  const till = document.querySelector<HTMLElement>('#till')!;
+  // Only hide the paper if it's still out of sight, so nothing blinks.
+  if (!reducedMotion() && till.getBoundingClientRect().top > innerHeight) {
+    till.dataset.print = 'wait';
+    new IntersectionObserver(
+      ([entry], io) => {
+        if (!entry.isIntersecting) return;
+        till.dataset.print = 'go';
+        io.disconnect();
+      },
+      { rootMargin: '0px 0px -22% 0px' },
+    ).observe(till.querySelector('.slot')!);
+  }
+</script>

@@ -1,44 +1,45 @@
 ---
 import { Image } from 'astro:assets';
 import { site } from '../data/site';
+
+const looks = [
+  { bg: 'var(--color-brand)', ink: '#fff' },
+  { bg: 'var(--color-blush)', ink: '#0F172A' },
+];
+const initials = (name: string) => name.split(' ').map((w) => w[0]).join('');
 ---
 
-<section id="about" class="spot-surface bg-slate-100" aria-labelledby="about-title">
-  <div class="page-container flex flex-wrap items-center gap-12 py-24">
-    <div class="flex min-w-0 flex-[1_1_380px] flex-col gap-4" data-reveal>
-      <div class="eyebrow text-brand-ink">Who we are</div>
-      <h2 id="about-title" class="section-title">Real people you can talk to</h2>
-      <p class="text-[17px] text-slate-600">
-        We're a small studio based in {site.location}, working with local shops around the world. We started
-        {site.name} because too many great small businesses are invisible online — and agencies are too expensive
-        for them.
-      </p>
-      <p class="text-[17px] text-slate-600">
-        When you message us, you talk to one of us directly. No sales team, no call centre.
+<section id="about" class="bg-ice text-ink" data-bar="light" aria-labelledby="about-title">
+  <div class="wrap band">
+    <div class="grid items-end gap-x-12 gap-y-7 lg:grid-cols-[1fr_minmax(0,28rem)]">
+      <h2 id="about-title" class="head" data-reveal>Two founders. Zero <span class="wide">salespeople.</span></h2>
+      <p class="lead" data-reveal>
+        We're a small studio in {site.location}, working with businesses anywhere. Message us and you get one of
+        these two, the same people who build your site.
       </p>
     </div>
 
-    <ul class="flex min-w-0 flex-[1_1_560px] flex-wrap gap-5" data-reveal-stagger>
+    <ul class="people">
       {
         site.founders.map((f, i) => (
-          <li class="card-lift group min-w-0 flex-[1_1_260px] overflow-hidden rounded-[18px] border border-slate-200 bg-surface">
+          <li style={`--bg:${looks[i % 2].bg};--fg:${looks[i % 2].ink}`}>
             {f.photo ? (
               <Image
                 src={f.photo}
                 alt={f.photoAlt ?? `Photo of ${f.name}`}
-                widths={[320, 520, 720]}
-                sizes="(max-width: 760px) 100vw, 360px"
-                class="aspect-[4/3] w-full object-cover transition-transform duration-500 ease-soft group-hover:scale-[1.03]"
+                widths={[480, 800, 1200]}
+                sizes="(max-width: 760px) 100vw, 45vw"
+                class="face object-cover"
               />
             ) : (
-              <div class="flex aspect-[4/3] w-full items-center justify-center bg-blue-100 font-semibold text-blue-900 transition-transform duration-500 ease-soft group-hover:scale-[1.03]">
-                {f.photoLabel ?? `Founder ${i + 1} photo`}
+              <div class="face mono" aria-hidden="true">
+                <span>{initials(f.name)}</span>
               </div>
             )}
-            <div class="flex flex-col gap-1 px-5.5 py-5">
-              <h3 class="text-[20px]">{f.name}</h3>
-              <span class="text-[14px] font-semibold text-brand-ink">{f.role}</span>
-              <p class="mt-1.5 text-[15px] text-slate-600">{f.bio}</p>
+            <div class="bio">
+              <h3>{f.name}</h3>
+              <p class="mt-1 font-bold">{f.role}</p>
+              <p class="mt-4 max-w-[34rem]">{f.bio}</p>
             </div>
           </li>
         ))
@@ -46,3 +47,54 @@ import { site } from '../data/site';
     </ul>
   </div>
 </section>
+
+<style>
+  .people {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(20px, 3vw, 48px);
+    margin-top: clamp(44px, 8vh, 88px);
+  }
+  .face {
+    width: 100%;
+    aspect-ratio: 16 / 11;
+    border-radius: 14px;
+    background: var(--bg);
+    color: var(--fg);
+  }
+  .mono {
+    container-type: inline-size;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+  }
+  .mono span {
+    font-size: 62cqw;
+    font-weight: 900;
+    font-stretch: 62%;
+    line-height: 0.7;
+    letter-spacing: -0.05em;
+    transition: font-stretch 0.8s var(--ease-out);
+  }
+  @media (hover: hover) {
+    li:hover .mono span {
+      font-stretch: 108%;
+    }
+  }
+  .bio {
+    padding-top: 24px;
+  }
+  .bio h3 {
+    font-size: clamp(32px, 3.4vw, 52px);
+    font-weight: 800;
+    font-stretch: 82%;
+    line-height: 1;
+    letter-spacing: -0.025em;
+  }
+  @media (max-width: 760px) {
+    .people {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 44px;
+    }
+  }
+</style>

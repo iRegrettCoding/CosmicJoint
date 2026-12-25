@@ -28,7 +28,7 @@ export interface Founder {
 export interface Plan {
   name: string;
   blurb: string;
-  /** Price in US dollars, e.g. '499'. Shown as "$499". */
+  /** Price in US dollars, e.g. '499'. Shown as "$499". Until it's a number, the tag says "Fixed quote". */
   price: string;
   features: string[];
   featured?: boolean;
@@ -90,12 +90,12 @@ export const site = {
   // SEO
   // -------------------------------------------------------------------------
   seo: {
-    title: `${name} — Websites for local businesses, worldwide`,
+    title: `${name} — Websites built to sell`,
     description:
-      'We design fast, mobile-friendly websites for shops, cafés, salons and local businesses. We build your demo first — no payment until you like it.',
+      'We design and build websites that turn visitors into orders, bookings and enquiries. You see a working demo first, and pay nothing until you like it.',
     /** Social share image in /public */
     ogImage: '/og-image.png',
-    ogImageAlt: `${name} — No payment until you like it`,
+    ogImageAlt: `${name} — Websites built to sell. $0 until you like it.`,
   },
 
   // -------------------------------------------------------------------------
@@ -111,22 +111,12 @@ export const site = {
   },
 
   // -------------------------------------------------------------------------
-  // "View live demo" links in the Work section.
-  // These demo sites are built from src/data/demos/ (see index.ts there).
-  // -------------------------------------------------------------------------
-  demos: {
-    bakery: '/demos/bakery/',
-    boutique: '/demos/boutique/',
-    salon: '/demos/salon/',
-  },
-
-  // -------------------------------------------------------------------------
   // Pricing (US dollars)
   // -------------------------------------------------------------------------
   plans: [
     {
       name: 'Starter',
-      blurb: 'A simple one-page site to get you online.',
+      blurb: 'One page that says what you do and gets people in touch.',
       price: '[PRICE]', // [PLACEHOLDER]
       features: [
         '1-page mobile website',
@@ -137,7 +127,7 @@ export const site = {
     },
     {
       name: 'Business',
-      blurb: 'A full website for a growing local business.',
+      blurb: 'A full site for a business that lives on enquiries and bookings.',
       price: '[PRICE]', // [PLACEHOLDER]
       featured: true,
       features: [
@@ -150,7 +140,7 @@ export const site = {
     },
     {
       name: 'Store',
-      blurb: 'For shops that want to show and sell products.',
+      blurb: 'For shops and brands with products to show and sell.',
       price: '[PRICE]', // [PLACEHOLDER]
       features: [
         'Everything in Business',
@@ -168,7 +158,7 @@ export const site = {
     {
       name: 'Souradip Maiti',
       role: 'Founder · Design & Development',
-      bio: 'B.Tech graduate in Computer Science & Engineering with hands-on experience as an app development intern. Designs and builds every site — fast, mobile-first and made to bring customers in.',
+      bio: 'B.Tech graduate in Computer Science & Engineering with hands-on experience as an app development intern. Designs and builds every site: fast, mobile-first and made to sell.',
       photoLabel: "Souradip's photo", // [PLACEHOLDER] photo to come
     },
     {

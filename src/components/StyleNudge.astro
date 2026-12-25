@@ -1,0 +1,289 @@
+---
+/**
+ * A reminder for visitors who scroll past the styles demo without touching it.
+ * Slides up once per visit, never over the contact form, and leaves by itself.
+ * "Show me" goes back to the demo and drops its invitation in.
+ */
+import Arrow from './icons/Arrow.astro';
+
+const looks = ['loud', 'luxe', 'neon', 'farm', 'grid', 'disco'];
+---
+
+<aside class="nudge" id="nudge" aria-label="Try the styles demo" hidden>
+  <div class="nudge-show" aria-hidden="true">
+    {looks.map((l) => <b data-tile={l} data-initial>Y</b>)}
+  </div>
+  <div class="nudge-words">
+    <p class="nudge-title">You skipped the fun bit.</p>
+    <p id="nudge-text">See your shop in six styles.</p>
+    <button type="button" class="nudge-go" id="nudge-go">Show me <Arrow /></button>
+  </div>
+  <button type="button" class="nudge-close" id="nudge-close" aria-label="No thanks">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+  </button>
+</aside>
+
+<style>
+  .nudge {
+    position: fixed;
+    bottom: 18px;
+    left: 18px;
+    z-index: 49;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    width: min(410px, calc(100vw - 36px));
+    padding: 12px 44px 12px 12px;
+    border-radius: 14px;
+    background: #fff;
+    color: #0f172a;
+    box-shadow: 0 16px 40px -8px rgb(15 23 42 / 0.42);
+    animation: nudge-in 0.7s cubic-bezier(0.34, 1.45, 0.5, 1) both;
+  }
+  .nudge[hidden] {
+    display: none;
+  }
+  @keyframes nudge-in {
+    from {
+      transform: translateY(150%) rotate(-5deg);
+    }
+  }
+
+  /* Six tiny shop fronts, one after another */
+  .nudge-show {
+    position: relative;
+    flex: none;
+    width: 104px;
+    height: 104px;
+    overflow: hidden;
+    border-radius: 9px;
+  }
+  .nudge-show b {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-size: 66px;
+    line-height: 1;
+    animation: turn 6s steps(1) infinite;
+    animation-delay: calc((var(--i) - 6) * 1s);
+    opacity: 0;
+  }
+  @keyframes turn {
+    0% {
+      opacity: 1;
+    }
+    16.67% {
+      opacity: 0;
+    }
+  }
+  [data-tile='loud'] {
+    --i: 0;
+    background: #ff4f2e;
+    color: #fff6d8;
+    font-weight: 900;
+    font-stretch: 125%;
+  }
+  [data-tile='luxe'] {
+    --i: 1;
+    background: #efe9df;
+    color: #2b2620;
+    font-family: 'Playfair Display Variable', Georgia, serif;
+    font-weight: 400;
+  }
+  [data-tile='neon'] {
+    --i: 2;
+    background: #120a24;
+    color: #fff;
+    font-weight: 300;
+    text-shadow: 0 0 4px #ff3df0, 0 0 18px #ff3df0;
+  }
+  [data-tile='farm'] {
+    --i: 3;
+    background: radial-gradient(circle, #bfd08c 0 43px, transparent 44px) #fbf3df;
+    color: #c2552d;
+    font-family: 'Fraunces Variable', Georgia, serif;
+    font-weight: 700;
+  }
+  [data-tile='grid'] {
+    --i: 4;
+    background: linear-gradient(90deg, #f4f4f1 50%, #e4261b 50%);
+    color: #111;
+    font-weight: 800;
+  }
+  [data-tile='disco'] {
+    --i: 5;
+    background: radial-gradient(circle at 50% 118%, #b23a1e 0 40px, #dd6325 40px 62px, #e79a2d 62px 84px, #f7e3bd 84px);
+    color: #4a1f12;
+    font-family: 'Fraunces Variable', Georgia, serif;
+    font-weight: 900;
+  }
+
+  .nudge-words {
+    min-width: 0;
+    line-height: 1.25;
+    font-weight: 500;
+  }
+  .nudge-title {
+    font-size: 21px;
+    font-weight: 800;
+    font-stretch: 86%;
+    letter-spacing: -0.015em;
+    line-height: 1.1;
+  }
+  #nudge-text {
+    margin-top: 4px;
+    overflow-wrap: anywhere;
+  }
+  .nudge-go {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6em;
+    min-height: 40px;
+    margin-top: 9px;
+    padding: 0 16px;
+    border-radius: 7px;
+    background: var(--color-brand);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .nudge-go:active {
+    scale: 0.96;
+  }
+  .nudge-close {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    cursor: pointer;
+  }
+  .nudge-close svg {
+    width: 17px;
+  }
+
+  @media (max-width: 760px) {
+    /* Clear of the floating bags */
+    .nudge {
+      bottom: 14px;
+      left: 14px;
+      gap: 13px;
+      width: calc(100vw - 92px);
+      padding: 10px 34px 10px 10px;
+      font-size: 16px;
+    }
+    .nudge-show {
+      width: 78px;
+      height: 96px;
+    }
+    .nudge-show b {
+      font-size: 50px;
+    }
+    .nudge-title {
+      font-size: 19px;
+    }
+  }
+</style>
+
+<script>
+  import { reducedMotion } from '../scripts/elastic';
+  import { getShop, setShop } from '../scripts/shop-state';
+
+  const nudge = document.querySelector<HTMLElement>('#nudge')!;
+  const pin = document.querySelector<HTMLElement>('#try-pin');
+  const contact = document.querySelector<HTMLElement>('#contact');
+  const KEY = 'styles-nudged';
+  let shown = false;
+  try {
+    shown = sessionStorage.getItem(KEY) !== null;
+  } catch {}
+  let wait = 0;
+  let leave = 0;
+  let inContact = false;
+
+  /** A little hop, then it drops back below the screen. */
+  let going = false;
+  const hide = async () => {
+    clearTimeout(wait);
+    clearTimeout(leave);
+    if (nudge.hidden || going) return;
+    going = true;
+    if (!reducedMotion()) {
+      const out = nudge.animate(
+        [
+          { transform: 'none', easing: 'cubic-bezier(.3,0,.4,1)' },
+          { transform: 'translateY(-12px) rotate(1.5deg)', offset: 0.32, easing: 'cubic-bezier(.6,0,.8,.4)' },
+          { transform: 'translateY(160%) rotate(-5deg)' },
+        ],
+        { duration: 560, fill: 'forwards' },
+      );
+      await out.finished;
+      nudge.hidden = true;
+      out.cancel();
+    }
+    nudge.hidden = true;
+    going = false;
+  };
+
+  const show = () => {
+    if (shown || inContact || getShop().tried) return;
+    shown = true;
+    try {
+      sessionStorage.setItem(KEY, '1');
+    } catch {}
+    const name = getShop().name.trim();
+    document.querySelector('#nudge-text')!.textContent = `See ${name || 'your shop'} in six styles.`;
+    document.querySelector('#back-to-top')?.removeAttribute('data-peek'); // one message at a time
+    nudge.hidden = false;
+    leave = window.setTimeout(hide, 14000);
+  };
+
+  if (pin && !shown) {
+    // The watched area reaches far below the screen, so "not intersecting" can only
+    // mean the demo is above it: even a jump straight past the demo is noticed.
+    new IntersectionObserver(
+      ([entry]) => {
+        clearTimeout(wait);
+        if (entry.isIntersecting) hide();
+        else wait = window.setTimeout(show, 900);
+      },
+      { rootMargin: '0px 0px 1000000px 0px' },
+    ).observe(pin);
+    if (contact) {
+      new IntersectionObserver(
+        ([entry]) => {
+          inContact = entry.isIntersecting;
+          if (inContact) hide();
+        },
+        { rootMargin: '0px 0px -25% 0px' },
+      ).observe(contact);
+    }
+  }
+
+  // Reading it counts as time to decide, so don't leave while someone's on it.
+  nudge.addEventListener('pointerenter', () => clearTimeout(leave));
+  document.querySelector('#nudge-close')!.addEventListener('click', () => {
+    setShop({ tried: true });
+    hide();
+  });
+  document.querySelector('#nudge-go')!.addEventListener('click', () => {
+    hide();
+    pin?.scrollIntoView();
+    // Drop the invitation in once the demo has arrived.
+    if (pin) {
+      const io = new IntersectionObserver(
+        ([entry]) => {
+          if (entry.intersectionRatio < 0.95) return;
+          io.disconnect();
+          dispatchEvent(new Event('styles:invite'));
+        },
+        { threshold: [0.95, 1] },
+      );
+      io.observe(pin);
+    }
+  });
+</script>
