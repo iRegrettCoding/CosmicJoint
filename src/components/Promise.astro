@@ -3,14 +3,15 @@ import { site } from '../data/site';
 
 const never = [
   { title: 'Fake reviews', text: 'Only real words from real customers.' },
-  { title: 'Someone else’s photos', text: 'People should see what they’ll find in your shop.' },
+  { title: 'Someone else’s photos', text: 'People should see your business as it really is.' },
   { title: 'Guaranteed sales', text: 'A good site helps. Nobody can honestly promise a number.' },
   { title: 'Hidden charges', text: 'The price we agree is the price you pay.' },
   { title: 'Claims we can’t prove', text: 'No proof, no claim.' },
 ];
 ---
 
-<section id="promise" class="bg-navy text-white" data-bar="dark" data-on-dark aria-labelledby="promise-title">
+<section id="promise" class="promise" data-bar aria-labelledby="promise-title">
+  <div class="eclipse" aria-hidden="true"></div>
   <div class="wrap band">
     <h2 id="promise-title" class="head" data-reveal>Things we'll never <span class="wide">sell you.</span></h2>
 
@@ -32,9 +33,41 @@ const never = [
 </section>
 
 <style>
+  .promise {
+    position: relative;
+    overflow: clip;
+  }
+  .promise > .wrap {
+    position: relative;
+  }
+  /* A total eclipse, half out of the picture */
+  .eclipse {
+    position: absolute;
+    top: clamp(70px, 9vw, 150px);
+    right: clamp(-320px, -15vw, -90px);
+    width: clamp(320px, 50vw, 820px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--color-void);
+    box-shadow:
+      0 0 0 2px #fff3dc,
+      0 0 40px 6px rgb(255 214 150 / 0.85),
+      0 0 130px 30px rgb(255 150 70 / 0.45),
+      inset 0 0 70px rgb(255 170 90 / 0.1);
+    animation: breathe 7s ease-in-out infinite alternate;
+  }
+  @keyframes breathe {
+    to {
+      box-shadow:
+        0 0 0 2px #fff3dc,
+        0 0 56px 10px rgb(255 214 150 / 0.95),
+        0 0 190px 50px rgb(255 140 60 / 0.5),
+        inset 0 0 70px rgb(255 170 90 / 0.1);
+    }
+  }
   .never {
     margin-top: clamp(40px, 8vh, 88px);
-    border-bottom: 2px solid rgb(255 255 255 / 0.25);
+    border-bottom: 1px solid rgb(190 206 255 / 0.28);
   }
   .never li {
     display: grid;
@@ -42,7 +75,7 @@ const never = [
     align-items: center;
     gap: 6px 40px;
     padding-block: clamp(12px, 2vh, 22px);
-    border-top: 2px solid rgb(255 255 255 / 0.25);
+    border-top: 1px solid rgb(190 206 255 / 0.28);
   }
   .never-title {
     position: relative;
@@ -53,24 +86,26 @@ const never = [
     line-height: 1.02;
     letter-spacing: -0.03em;
     text-decoration: none;
-    transition: opacity 0.5s 0.3s;
+    color: #c3cbe0;
   }
-  /* The line through it, drawn as each one scrolls into view */
+  /* A comet goes straight through it, as each one scrolls into view */
   .never-title::after {
     content: '';
     position: absolute;
     left: -0.12em;
     right: -0.12em;
     top: 54%;
-    height: 0.095em;
-    background: var(--color-blush);
+    height: 0.085em;
+    border-radius: 1em;
+    background: linear-gradient(90deg, rgb(255 122 69 / 0.15), var(--color-ember) 35%, #ffe7c4 97%, #fff);
+    box-shadow: 0 0 22px rgb(255 130 60 / 0.75);
     transform-origin: 0 50%;
-    transition: scale 0.6s var(--ease-out) 0.15s;
+    transition: scale 0.8s cubic-bezier(0.6, 0, 0.2, 1) 0.1s;
   }
   .never p {
     font-size: 18px;
     font-weight: 500;
-    color: #c9d6ee;
+    color: var(--color-dim);
   }
   .never[data-armed] li:not([data-struck]) .never-title::after {
     scale: 0 1;

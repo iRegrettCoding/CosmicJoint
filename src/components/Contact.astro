@@ -1,8 +1,8 @@
 ---
 /**
- * The contact form builds the visitor's shop: the name puts up the sign, the
- * kind of business hangs the awning and fills the window, the number fits the
- * door, and sending it opens up. Drawn by the same 3D world as the opening.
+ * The contact form lights the visitor's own star: the name goes into orbit, the
+ * kind of business brings its worlds, the number warms it up, and sending it
+ * sets it alight. Drawn by the same sky as the opening.
  */
 import Arrow from './icons/Arrow.astro';
 import { site } from '../data/site';
@@ -19,11 +19,11 @@ const kinds = [
 const hasKey = !site.form.accessKey.startsWith('YOUR_');
 ---
 
-<section id="contact" class="contact bg-brand text-white" data-bar="dark" data-on-dark aria-labelledby="contact-title">
+<section id="contact" class="contact" data-bar aria-labelledby="contact-title">
   <div class="wrap band">
     <div class="contact-grid">
       <div class="contact-side">
-        <h2 id="contact-title" class="head" data-reveal>Let's open <span class="wide">your shop.</span></h2>
+        <h2 id="contact-title" class="head" data-reveal>Let's light <span class="wide">your star.</span></h2>
 
         <form
           id="demo-form"
@@ -35,17 +35,16 @@ const hasKey = !site.form.accessKey.startsWith('YOUR_');
           <input type="hidden" name="access_key" value={site.form.accessKey} />
           <input type="hidden" name="subject" value={site.form.subject} />
           <input type="hidden" name="from_name" value={site.name} />
-          <input type="hidden" name="style_liked" value="" />
           <!-- Spam honeypot: hidden from people, bots fill it in -->
           <input type="checkbox" name="botcheck" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true" />
 
           <label class="field field-big">
             Business name
-            <input type="text" name="business_name" required maxlength="26" autocomplete="organization" placeholder="What goes on the sign?" />
+            <input type="text" name="business_name" required maxlength="26" autocomplete="organization" placeholder="Name your star" />
           </label>
 
           <fieldset>
-            <legend>What do you sell?</legend>
+            <legend>What kind of business is it?</legend>
             <div class="kinds">
               {
                 kinds.map((k) => (
@@ -74,7 +73,6 @@ const hasKey = !site.form.accessKey.startsWith('YOUR_');
             </label>
           </div>
 
-          <p class="liked" id="liked" hidden>Style you liked: <b></b></p>
           <button type="submit" class="cta send">{hasKey ? 'Build my free demo' : 'Send it on WhatsApp'} <Arrow /></button>
           <p id="form-status" role="status" aria-live="polite">
             We reply within one working day. $0 until you like it.
@@ -84,7 +82,7 @@ const hasKey = !site.form.accessKey.startsWith('YOUR_');
 
       <div class="plot" id="plot" aria-hidden="true">
         <div class="plot-view"></div>
-        <p class="plot-note" id="plot-note">An empty plot. Start with your name.</p>
+        <p class="plot-note" id="plot-note">Just dust so far. Give it a name.</p>
       </div>
     </div>
 
@@ -99,6 +97,7 @@ const hasKey = !site.form.accessKey.startsWith('YOUR_');
 <style>
   .contact {
     overflow: clip;
+    background: radial-gradient(50rem 44rem at 82% 46%, rgb(255 120 170 / 0.1), transparent 70%);
   }
   .contact .head {
     font-size: clamp(46px, 6.4vw, 104px);
@@ -129,10 +128,10 @@ const hasKey = !site.form.accessKey.startsWith('YOUR_');
     width: 100%;
     height: 54px;
     border: 0;
-    border-bottom: 2.5px solid rgb(255 255 255 / 0.65);
+    border-bottom: 2px solid rgb(190 206 255 / 0.5);
     border-radius: 0;
     background: transparent;
-    color: #fff;
+    color: var(--color-star);
     font-size: 20px;
     font-weight: 600;
     transition: border-color 0.2s;
@@ -145,19 +144,19 @@ const hasKey = !site.form.accessKey.startsWith('YOUR_');
     letter-spacing: -0.02em;
   }
   .field input::placeholder {
-    color: #c7d7fc;
+    color: var(--color-dim);
     opacity: 1;
   }
   .field select option {
-    color: #0f172a;
+    background: var(--color-deep);
   }
   .field :is(input, select):hover {
-    border-color: #fff;
+    border-color: var(--color-star);
   }
   .field :is(input, select):focus-visible {
     outline: none;
-    border-color: var(--color-blush);
-    box-shadow: 0 2.5px 0 var(--color-blush);
+    border-color: var(--color-sol);
+    box-shadow: 0 2px 0 var(--color-sol);
   }
   .kinds {
     display: flex;
@@ -179,7 +178,7 @@ const hasKey = !site.form.accessKey.startsWith('YOUR_');
     display: block;
     padding: 11px 16px;
     border-radius: 8px;
-    box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.65);
+    box-shadow: inset 0 0 0 1.5px rgb(190 206 255 / 0.5);
     font-size: 16px;
     font-weight: 600;
     transition:
@@ -188,23 +187,19 @@ const hasKey = !site.form.accessKey.startsWith('YOUR_');
       box-shadow 0.2s;
   }
   .kind:hover span {
-    box-shadow: inset 0 0 0 2px #fff;
+    box-shadow: inset 0 0 0 1.5px var(--color-star);
   }
   .kind input:checked + span {
-    background: #fff;
-    color: var(--color-brand);
-    box-shadow: none;
+    background: var(--color-sol);
+    color: var(--color-void);
+    box-shadow: 0 0 26px rgb(255 170 90 / 0.5);
   }
   .kind input:focus-visible + span {
-    outline: 3px solid #fff;
+    outline: 3px solid var(--color-star);
     outline-offset: 3px;
   }
-  .liked {
-    font-weight: 500;
-  }
   .send {
-    --cta-bg: var(--color-blush);
-    --cta-ink: #0f172a;
+    --cta-bg: var(--color-sol);
     min-height: 64px;
     font-size: 20px;
   }
@@ -227,6 +222,9 @@ const hasKey = !site.form.accessKey.startsWith('YOUR_');
     inset: -40px -4vw 0 -40px;
     touch-action: pan-y;
   }
+  .plot-view {
+    mask: radial-gradient(closest-side, #000 62%, transparent);
+  }
   .plot-view :global(canvas) {
     display: block;
     width: 100%;
@@ -245,10 +243,13 @@ const hasKey = !site.form.accessKey.startsWith('YOUR_');
   }
 
   @media (max-width: 960px) {
+    .contact {
+      background: none;
+    }
     .contact-grid {
       grid-template-columns: minmax(0, 1fr);
     }
-    /* On phones the shop comes first and stays pinned above the form */
+    /* On phones the star comes first and stays pinned above the form */
     .plot {
       position: sticky;
       top: var(--header-h, 68px);
@@ -257,7 +258,7 @@ const hasKey = !site.form.accessKey.startsWith('YOUR_');
       min-height: 0;
       height: 33svh;
       margin-inline: calc(clamp(20px, 4vw, 64px) * -1);
-      background: var(--color-brand);
+      background: var(--color-void);
     }
     .contact-side {
       display: contents;
@@ -270,6 +271,7 @@ const hasKey = !site.form.accessKey.startsWith('YOUR_');
     }
     .plot-view {
       inset: 0 0 26px;
+      mask: linear-gradient(90deg, transparent, #000 8% 92%, transparent);
     }
     .plot-note {
       bottom: 2px;
@@ -280,7 +282,7 @@ const hasKey = !site.form.accessKey.startsWith('YOUR_');
 
 <script>
   import { bindName, onShop, setShop, getShop } from '../scripts/shop-state';
-  import { loadWorld, perform } from '../scripts/world/shared';
+  import { loadCosmos, perform } from '../scripts/cosmos/shared';
 
   const form = document.querySelector<HTMLFormElement>('#demo-form')!;
   const status = document.querySelector<HTMLParagraphElement>('#form-status')!;
@@ -288,8 +290,6 @@ const hasKey = !site.form.accessKey.startsWith('YOUR_');
   const plot = document.querySelector<HTMLElement>('#plot')!;
   const phone = form.querySelector<HTMLInputElement>('[name="whatsapp_number"]')!;
   const kinds = [...form.querySelectorAll<HTMLInputElement>('[name="business_type"]')];
-  const styleLiked = form.querySelector<HTMLInputElement>('[name="style_liked"]')!;
-  const LOOKS: Record<string, string> = { loud: 'Loud', luxe: 'Quiet luxury', neon: 'After dark', farm: 'Handmade', grid: 'Strictly business', disco: 'Seventies' };
 
   bindName(form.querySelector<HTMLInputElement>('[name="business_name"]')!);
 
@@ -300,44 +300,40 @@ const hasKey = !site.form.accessKey.startsWith('YOUR_');
     built.cloth = kinds.some((k) => k.checked);
     built.door = phone.value.replace(/\D/g, '').length >= 7;
     note.textContent = built.open
-      ? 'Open for business.'
+      ? 'Your star is lit.'
       : !built.sign
-        ? 'An empty plot. Start with your name.'
+        ? 'Just dust so far. Give it a name.'
         : !built.cloth
-          ? "The sign's up. What do you sell?"
+          ? 'It has a name. What does it do?'
           : !built.door
-            ? 'Stocked. How do we reach you?'
-            : 'Ready when you are.';
+            ? 'Worlds in orbit. How do we reach you?'
+            : 'Ready to ignite.';
   };
   onShop((shop, changed) => {
-    // Only tick a kind the visitor actually picked, here or in the styles section.
+    // Only tick a kind the visitor actually picked.
     if (shop.picked && 'kind' in changed) for (const k of kinds) k.checked = k.dataset.key === shop.kind;
-    styleLiked.value = LOOKS[shop.look] ?? '';
-    const liked = document.querySelector<HTMLElement>('#liked')!;
-    liked.hidden = !styleLiked.value;
-    liked.querySelector('b')!.textContent = styleLiked.value;
     check();
   });
   form.addEventListener('input', check);
   for (const k of kinds) k.addEventListener('change', () => setShop({ kind: k.dataset.key!, picked: true }));
 
-  loadWorld().then((world) => {
-    if (!world) {
+  loadCosmos().then((cosmos) => {
+    if (!cosmos) {
       plot.dataset.off = '';
       return;
     }
     const view = plot.querySelector<HTMLElement>('.plot-view')!;
-    perform(world, view, (dt, time) => world.finale(built, dt, time));
+    perform(cosmos, view, (dt, time) => cosmos.finale(built, dt, time));
     view.addEventListener('pointermove', (e) => {
       const r = view.getBoundingClientRect();
-      if (e.pointerType === 'mouse') world.setPointer(((e.clientX - r.left) / r.width) * 2 - 1, ((e.clientY - r.top) / r.height) * 2 - 1);
+      if (e.pointerType === 'mouse') cosmos.setPointer(((e.clientX - r.left) / r.width) * 2 - 1, ((e.clientY - r.top) / r.height) * 2 - 1);
     });
-    view.addEventListener('click', () => (built.door ? world.poke() : world.hop(2.4)));
+    view.addEventListener('click', () => cosmos.poke());
     form.addEventListener('shop:open', () => {
       built.open = true;
       check();
-      world.poke();
-      setTimeout(() => world.poke(), 350);
+      cosmos.poke();
+      setTimeout(() => cosmos.poke(), 350);
     });
   });
 
@@ -357,10 +353,7 @@ const hasKey = !site.form.accessKey.startsWith('YOUR_');
         `Type: ${data.get('business_type')}`,
         `My WhatsApp: ${data.get('whatsapp_number')}`,
         `Website today: ${data.get('current_website')}`,
-        data.get('style_liked') && `Style I liked: ${data.get('style_liked')}`,
-      ]
-        .filter(Boolean)
-        .join('\n');
+      ].join('\n');
       open(`https://wa.me/${whatsapp}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
       status.textContent = 'WhatsApp should be open now with your details filled in. Just press send.';
       form.dispatchEvent(new Event('shop:open'));

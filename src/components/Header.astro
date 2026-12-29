@@ -4,7 +4,7 @@ import BrandLogo from './icons/BrandLogo.astro';
 
 const links = [
   { href: '#parts', label: 'What we do' },
-  { href: '#styles', label: 'Try it' },
+  { href: '#work', label: 'Our work' },
   { href: '#process', label: 'How it works' },
   { href: '#pricing', label: 'Pricing' },
   { href: '#about', label: 'About' },
@@ -12,16 +12,13 @@ const links = [
 ];
 ---
 
-<!--
-  The header has no colour of its own: it takes the colour of whichever block
-  is underneath it, so the page reads as solid sheets of colour. Any element
-  with data-bar="light" or data-bar="dark" (the tone of its background) counts.
--->
+<!-- See-through, darkening towards the top so the menu stays readable over the sky -->
 <header id="site-header" class="bar sticky top-0 z-30">
   <nav aria-label="Main" class="wrap flex h-[68px] items-center justify-between gap-4 md:h-[76px]">
     <a href="#top" class="bar-brand group flex shrink-0 items-center gap-2.5 whitespace-nowrap font-bold">
-      <BrandLogo class="size-8 shrink-0 transition-transform duration-300 ease-soft group-hover:-rotate-8 md:size-9" />
-      <span class="font-logo text-[20px] md:text-[23px]">{site.nameParts[0]}<span class="bar-accent">{site.nameParts[1]}</span></span>
+      <!-- The wrapper turns with the scroll, the logo inside it on hover, so the two add up -->
+      <span class="bar-spin" id="bar-spin"><BrandLogo class="h-[24px] w-auto shrink-0 transition-transform duration-500 ease-soft group-hover:rotate-180 md:h-[27px]" /></span>
+      <span class="bar-name">{site.name}</span>
     </a>
 
     <ul class="hidden items-center gap-7 text-[16px] font-semibold lg:flex">
@@ -42,20 +39,20 @@ const links = [
 
 <style>
   .bar {
-    background: var(--bar-bg, var(--color-brand));
-    color: var(--bar-ink, #fff);
-    transition:
-      background-color 0.25s,
-      color 0.25s;
+    background: linear-gradient(180deg, rgb(4 5 11 / 0.97) 62%, rgb(4 5 11 / 0.8) 82%, transparent);
   }
-  .bar-brand,
-  .bar-brand:hover,
-  .bar-link,
-  .bar-link:hover {
-    color: inherit;
+  .bar-spin {
+    flex: none;
   }
-  .bar-accent {
-    color: var(--bar-accent, inherit);
+  .bar-name {
+    font-family: var(--font-logo);
+    font-size: 17px;
+    letter-spacing: -0.045em;
+  }
+  @media (min-width: 761px) {
+    .bar-name {
+      font-size: 19.5px;
+    }
   }
   .bar-link {
     padding-block: 10px;
@@ -68,22 +65,17 @@ const links = [
     background-size: 100% 2px;
   }
   .bar-cta {
-    --cta-bg: var(--bar-ink, #fff);
-    --cta-ink: var(--bar-cta-ink, var(--bar-cta, var(--color-brand)));
     min-height: 44px;
     padding-inline: 18px;
     font-size: 16px;
-  }
-  .bar :focus-visible {
-    outline-color: currentColor;
   }
   /* The narrowest phones */
   @media (max-width: 385px) {
     .bar-brand {
       gap: 7px;
     }
-    .bar-brand > span {
-      font-size: 17px;
+    .bar-name {
+      font-size: 14.5px;
     }
     .bar-cta {
       padding-inline: 8px;
@@ -93,52 +85,72 @@ const links = [
 </style>
 
 <script>
+  import { reducedMotion } from '../scripts/elastic';
   import { onScrollFrame } from '../scripts/frame';
 
   const header = document.getElementById('site-header');
 
   if (header) {
-    // Take the colour of the block under the header. Later blocks sit on top
-    // of earlier ones, so the last match wins.
+    // Underline the menu link of the section being read.
     const blocks = [...document.querySelectorAll<HTMLElement>('[data-bar]')];
     const links = [...header.querySelectorAll<HTMLAnchorElement>('.bar-link')];
     let current: HTMLElement | undefined;
-
-    const update = () => {
-      const line = header.offsetHeight / 2;
+    onScrollFrame(() => {
+      const line = innerHeight * 0.4;
       const under = blocks.findLast((b) => {
         const r = b.getBoundingClientRect();
         return r.top <= line && r.bottom > line;
       });
       if (!under || under === current) return;
       current = under;
-      recolour();
-      const id = under.closest('[id]')?.id;
       for (const l of links) {
-        if (l.hash === `#${id}`) l.setAttribute('aria-current', 'true');
+        if (l.hash === `#${under.id}`) l.setAttribute('aria-current', 'true');
         else l.removeAttribute('aria-current');
       }
-    };
-
-    const recolour = () => {
-      if (!current) return;
-      const css = getComputedStyle(current);
-      const light = current.dataset.bar === 'light';
-      // data-bar-clear: nothing scrolls beneath the header there, so let the scene show through
-      const clear = 'barClear' in current.dataset;
-      header.style.setProperty('--bar-bg', clear ? 'transparent' : css.backgroundColor);
-      header.style.setProperty('--bar-cta-ink', clear ? '' : css.backgroundColor);
-      header.style.setProperty('--bar-ink', light ? 'var(--color-ink)' : (current.dataset.barInk ?? '#fff'));
-      header.style.setProperty('--bar-accent', light ? 'var(--color-brand-ink)' : 'inherit');
-    };
-
-    onScrollFrame(update);
-    addEventListener('bar:refresh', () => recolour());
+    });
 
     // Tell the page how tall the header is: the opening slides under it, and pinned parts sit below it.
-    const setHeight = () =>
-      document.documentElement.style.setProperty('--header-h', `${header.offsetHeight}px`);
+    const setHeight = () => document.documentElement.style.setProperty('--header-h', `${header.offsetHeight}px`);
     new ResizeObserver(setHeight).observe(header);
     setHeight();
+
+    // The logo's rings roll along with the scroll, and level out when it stops.
+    const rings = document.getElementById('bar-spin');
+    if (rings && !reducedMotion()) {
+      const DEGREES_PER_PIXEL = 0.3;
+      let y = scrollY;
+      let goal = 0;
+      let angle = 0;
+      let moved = 0;
+      let running = false;
+      let before = 0;
+      const turn = (now: number) => {
+        const dt = Math.min(0.05, Math.max(0, (now - before) / 1000));
+        before = now;
+        // Level means gold on the left again: a whole number of turns.
+        if (now - moved > 140) goal = Math.round(goal / 360) * 360;
+        angle += (goal - angle) * (1 - Math.exp(-dt * 7));
+        if (now - moved > 140 && Math.abs(goal - angle) < 0.1) {
+          goal = angle = 0;
+          running = false;
+        }
+        rings.style.transform = `rotate(${angle.toFixed(2)}deg)`;
+        if (running) requestAnimationFrame(turn);
+      };
+      addEventListener(
+        'scroll',
+        () => {
+          // However far a single step jumps, it adds a third of a turn at most.
+          goal += Math.max(-120, Math.min(120, (scrollY - y) * DEGREES_PER_PIXEL));
+          y = scrollY;
+          moved = performance.now();
+          if (running) return;
+          running = true;
+          before = moved;
+          requestAnimationFrame(turn);
+        },
+        { passive: true },
+      );
+    }
   }
 </script>

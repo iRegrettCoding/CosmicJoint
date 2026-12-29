@@ -1,9 +1,11 @@
 ---
 /**
- * The opening: one day in the life of the visitor's shop, told by scrolling.
+ * The opening: their business is a star, and we light it. Scrolling tells its whole
+ * life: a galaxy, dust, a birth, a name in lights, worlds, a red giant, a
+ * supernova and a black hole. Each caption says what that moment means for them.
  *
- * The 3D street is drawn by src/scripts/world/. This file holds the words and
- * turns the scroll position into `p` (0 to 8.2), which decides everything.
+ * The sky is drawn by src/scripts/cosmos/. This file holds the words and turns
+ * the scroll position into `p` (0 to 8.2), which decides everything.
  * How much scrolling each part takes is set by PACE and `holds` below.
  * Each caption shows between its `from` and `to`.
  *
@@ -13,111 +15,118 @@
 import Arrow from './icons/Arrow.astro';
 
 const lines = [
-  { key: 'a', words: [{ text: 'Websites', cls: '' }] },
-  { key: 'b', words: [{ text: 'built to', cls: '' }, { text: 'sell.', cls: 'text-blush' }] },
+  { key: 'a', words: ['Outshine', 'the'] },
+  { key: 'b', words: ['galaxy.'] },
 ];
 
 /**
  * Pacing, in hundredths of a screen height.
  * PACE:  scrolling per step of the story while the camera is moving.
- *        Bigger = slower.
+ *        Bigger = slower. `pace` sets it for the way to one hold only.
  * holds: where the story stops so the words can be read. Between the two
  *        points only the camera drifts; `rest` is how much scrolling that takes.
  */
-const PACE = 105;
+const PACE = 112;
 const END = 8.2;
 const holds = [
-  { from: 0.66, to: 0.8, rest: 45 }, // This is your shop.
-  { from: 1.3, to: 1.5, rest: 70 }, // So is this.
-  { from: 2.3, to: 2.48, rest: 70 }, // The sign
-  { from: 3.25, to: 3.43, rest: 70 }, // The window
-  { from: 4.42, to: 4.58, rest: 70 }, // The door
-  { from: 5.1, to: 5.26, rest: 70 }, // The pin
-  { from: 6.2, to: 6.32, rest: 45 }, // Six o'clock.
-  { from: 7.15, to: 7.35, rest: 75 }, // Almost everyone.
+  { from: 0.68, to: 0.8, rest: 45, pace: 185 }, // As dust: the fall through the galaxy
+  { from: 1.36, to: 1.54, rest: 70, pace: 140 }, // It comes together: birth
+  { from: 2.34, to: 2.52, rest: 70 }, // Their name in lights
+  { from: 3.28, to: 3.5, rest: 75 }, // Its worlds
+  { from: 4.38, to: 4.56, rest: 65 }, // Unmissable: red giant
+  { from: 5.12, to: 5.34, rest: 80, pace: 165 }, // Seen from anywhere: supernova
+  { from: 6.24, to: 6.38, rest: 45 }, // The others go dark
+  { from: 7.14, to: 7.36, rest: 85, pace: 125 }, // Theirs keeps pulling: the black hole
 ];
 /** [story point, scrolling needed to reach it] */
 const stops: [number, number][] = [[0, 0]];
 for (const h of holds) {
   const [p, y] = stops[stops.length - 1];
-  const arrive = y + (h.from - p) * PACE;
+  const arrive = y + (h.from - p) * (h.pace ?? PACE);
   stops.push([h.from, arrive], [h.to, arrive + h.rest]);
 }
 const [lastP, lastY] = stops[stops.length - 1];
-const inside = lastY + (7.98 - lastP) * PACE; // through the window, everything pink
-stops.push([7.98, inside], [END, inside + 8]);
+const inside = lastY + (8.02 - lastP) * 130; // past the horizon, everything dark
+stops.push([8.02, inside], [END, inside + 8]);
 const total = stops[stops.length - 1][1];
 /** The menu's "What we do" lands on the sign, where the holds for it begin */
-const partsAt = stops.find(([p]) => p === 2.3)![1] + 20;
+const partsAt = stops.find(([p]) => p === 2.34)![1] + 20;
 
+/** Words between *stars* are lit up (see .key in home.css) */
 const captions = [
-  { from: 0.42, to: 0.96, title: 'This is', wide: 'your shop.' },
+  {
+    from: 0.42,
+    to: 0.96,
+    title: 'Every star starts',
+    wide: 'as dust.',
+    text: "So does every *business*: something good to offer, drifting where nobody's looking yet.",
+  },
   {
     from: 1.06,
     to: 1.78,
-    title: 'So is',
-    wide: 'this.',
-    text: "A website isn't a brochure. It's the branch that never closes, and anyone in the world can walk in.",
+    title: 'Then it all',
+    wide: 'comes together.',
+    text: "We gather your story, your photos and your prices and spin them into one website. That's *a star being born*.",
   },
   {
     from: 2.12,
     to: 2.88,
-    title: 'A sign people',
-    wide: 'remember.',
-    text: 'Design that looks like your business, not like a template with your logo dropped in.',
+    title: 'Your name,',
+    wide: 'up in lights.',
+    text: 'Design with its own gravity. It looks like *your business*, not like a template with your logo dropped in.',
     does: ['Design', 'Branding', 'Writing'],
   },
   {
     from: 3.08,
     to: 3.84,
-    title: 'A window that',
-    wide: 'stops them.',
-    text: 'Your best things up front, with proper photos and real prices, so looking turns into wanting.',
+    title: 'Put your worlds',
+    wide: 'in the light.',
+    text: 'Everything you sell gets its own place in the sun, with proper photos and real prices, so *looking turns into wanting*.',
     does: ['Product catalogue', 'Photo galleries', 'Offers'],
   },
   {
     from: 4.04,
     to: 4.76,
-    title: 'A door that',
-    wide: 'opens easily.',
-    text: 'One obvious next step on every screen: order it, book it or ask about it. Nobody hunts for your number.',
+    title: 'Become',
+    wide: 'unmissable.',
+    text: '*One glowing next step* on every screen: order it, book it or ask about it. Nobody hunts for your number.',
     does: ['WhatsApp orders', 'Bookings', 'Enquiry forms'],
   },
   {
     from: 4.94,
     to: 5.62,
-    title: 'And a pin',
-    wide: 'on the map.',
-    text: 'Pages Google can read and a proper Business Profile, so people nearby can find you.',
+    title: 'Get seen',
+    wide: 'light years away.',
+    text: 'Or just around the corner. Pages Google can read and a proper Business Profile, so *the right people find you*.',
     does: ['Local SEO', 'Google Business Profile', 'Fast loading'],
   },
-  { from: 5.98, to: 6.7, title: "Six o'clock.", wide: 'Everyone shuts.', top: true },
+  { from: 5.98, to: 6.7, title: 'Left alone, stars', wide: 'go dark.', top: true },
   {
     from: 6.96,
     to: 7.72,
-    title: 'Well, almost',
-    wide: 'everyone.',
-    text: "Someone just bought from you in their pyjamas. We keep the lights on, so you don't have to.",
+    title: 'Yours just',
+    wide: 'keeps pulling.',
+    text: 'We look after it for you, so your site *keeps drawing people in*, day and night, even while you sleep.',
     does: ['Hosting', 'Updates', 'Care'],
   },
 ];
 ---
 
-<section id="top" class="film text-white" data-bar="dark" data-bar-clear data-on-dark data-stops={JSON.stringify(stops)} style={`--total:${total};--parts:${partsAt}`} aria-labelledby="hero-title">
-  <!-- Menu link target: the moment the shop's parts are explained -->
+<section id="top" class="film" data-bar data-stops={JSON.stringify(stops)} style={`--total:${total};--parts:${partsAt}`} aria-labelledby="hero-title">
+  <!-- Menu link target: the moment the parts of a site are explained -->
   <span id="parts" class="film-mark" aria-hidden="true"></span>
 
   <div class="film-stage">
     <h1 id="hero-title" class="hero-title wrap">
-      <span class="sr-only">Websites built to sell.</span>
+      <span class="sr-only">Outshine the galaxy.</span>
       <span class="hero-lines" aria-hidden="true">
         {
           lines.map((line) => (
             <span class={`hero-line hero-line-${line.key}`}>
               {line.words.map((w) => (
-                <span class:list={['hero-word', w.cls]}>
-                  {[...w.text].map((ch) => (
-                    <span class="hero-letter">{ch === ' ' ? '\u00a0' : ch}</span>
+                <span class="hero-word">
+                  {[...w].map((ch) => (
+                    <span class="hero-letter">{ch}</span>
                   ))}
                 </span>
               ))}
@@ -129,15 +138,16 @@ const captions = [
 
     <div class="film-canvas" aria-hidden="true"></div>
 
-    <!-- Keeps the menu (and, on phones, the captions) readable over the scene -->
-    <div class="film-fade" aria-hidden="true"></div>
-    <div class="film-fade film-fade-low" aria-hidden="true"></div>
-    <!-- Darkens the neighbours behind the night caption -->
-    <div class="film-scrim" aria-hidden="true"></div>
+    <!-- Keeps the captions readable over the brightest parts of the sky -->
+    <div class="film-shade" aria-hidden="true"></div>
+
+    <!-- The visitor's own star, pointed out in the galaxy -->
+    <p class="film-pin" aria-hidden="true"><i></i><span>Your Business</span></p>
 
     <div class="film-hero wrap">
       <p class="lead">
-        We build websites that bring in orders, bookings and enquiries. Try it: put your name up.
+        Your <strong class="key">business</strong> is a <strong class="key">star</strong>. We build the website that makes it shine the <strong
+          class="key">brightest</strong>, and pulls in orders, bookings and enquiries. Name yours:
       </p>
       <form class="film-name" id="film-name">
         <label for="hero-name" class="sr-only">What's your business called?</label>
@@ -154,7 +164,7 @@ const captions = [
             <h2>
               {c.title} <span>{c.wide}</span>
             </h2>
-            {c.text && <p class="lead">{c.text}</p>}
+            {c.text && <p class="lead">{c.text.split('*').map((part, i) => (i % 2 ? <strong class="key">{part}</strong> : part))}</p>}
             {c.does && (
               <ul>
                 {c.does.map((d) => (
@@ -167,16 +177,12 @@ const captions = [
       }
     </ol>
 
-    <p class="film-clock wrap" aria-hidden="true">
-      <span><b id="film-time">9:00</b> <i id="film-half">am</i></span>
-      <span class="film-orders" id="film-orders" hidden><b>0</b> orders since closing</span>
-    </p>
     <div class="film-flood" aria-hidden="true"></div>
   </div>
 </section>
 
 <script is:inline>
-  // Decided before the page draws, so nothing moves when the 3D arrives.
+  // Decided before the page draws, so nothing moves when the sky arrives.
   if (window.WebGL2RenderingContext) document.getElementById('top').dataset.live = '';
 </script>
 
@@ -184,7 +190,8 @@ const captions = [
   .film {
     position: relative;
     margin-top: calc(var(--header-h, 76px) * -1);
-    background: var(--color-brand);
+    background: var(--color-void);
+    color: var(--color-star);
   }
   .film[data-live] {
     /* The whole story's scrolling, worked out from the pacing above */
@@ -211,7 +218,7 @@ const captions = [
   .film-canvas {
     position: absolute;
     inset: 0;
-    z-index: 1;
+    z-index: 0;
     touch-action: pan-y;
   }
   .film-canvas :global(canvas) {
@@ -222,6 +229,8 @@ const captions = [
 
   /* --- Headline --------------------------------------------------------- */
   .hero-title {
+    position: relative;
+    z-index: 2;
     font-weight: 800;
     letter-spacing: -0.035em;
     user-select: none;
@@ -236,25 +245,41 @@ const captions = [
     display: block;
     white-space: nowrap;
     line-height: 0.86;
+    /* The colour fills the letters. The padding makes room for the parts of h, l, g
+       and y that reach past the line, and the margin takes it back again. */
+    --reach: 0.22em;
+    padding-block: var(--reach);
+    background: linear-gradient(180deg, #fff 46%, #9db8ff 84%);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
   }
   /* Starting widths are close to what the script works out, so nothing jumps */
   .hero-line-a {
-    font-size: min(20.4cqw, 34svh);
+    margin-block: calc(var(--reach) * -1);
+    font-size: min(14.4cqw, 30svh);
     font-stretch: 108%;
   }
-  /* The second line leaves room for the shop beside it */
+  /* The second line leaves room for the galaxy beside it */
   .hero-line-b {
-    display: flex;
     width: 61%;
-    margin-top: 0.04em;
-    font-size: min(10.4cqw, 21svh);
-    font-stretch: 95%;
+    margin-block: calc(0.1em - var(--reach)) calc(var(--reach) * -1);
+    background-image: linear-gradient(180deg, #ffeab8 24%, #ffc163 54%, #ff9440 88%);
+    font-size: min(15.4cqw, 24svh);
+    font-stretch: 100%;
   }
-  .hero-line-b .hero-word + .hero-word {
-    margin-left: 0.16em;
-  }
+  .hero-word,
   .hero-letter {
     display: inline-block;
+  }
+  .hero-word + .hero-word {
+    margin-left: 0.16em;
+  }
+  /* They open up from narrow, so they wait that way: no jump when the script arrives */
+  @media (prefers-reduced-motion: no-preference) {
+    .film[data-live] .hero-letter {
+      font-stretch: 62%;
+    }
   }
 
   /* --- Hero copy ----------------------------------------------------------- */
@@ -269,7 +294,8 @@ const captions = [
     pointer-events: auto;
   }
   .film-hero .lead {
-    max-width: 24em;
+    max-width: 26em;
+    text-shadow: 0 0 14px var(--color-void), 0 0 5px var(--color-void);
   }
   .film-name {
     display: flex;
@@ -277,7 +303,9 @@ const captions = [
     margin-top: 20px;
     padding: 6px;
     border-radius: 14px;
-    background: #fff;
+    background: rgb(10 14 30 / 0.62);
+    box-shadow: inset 0 0 0 1.5px rgb(190 206 255 / 0.42);
+    backdrop-filter: blur(10px);
   }
   .film-name input {
     flex: 1;
@@ -285,23 +313,23 @@ const captions = [
     padding: 0 16px;
     border: 0;
     background: none;
-    color: #0f172a;
+    color: var(--color-star);
     font-size: 19px;
     font-weight: 700;
   }
   .film-name input::placeholder {
-    color: #5b6b87;
+    color: #b9c3dd;
     opacity: 1;
   }
   .film-name input:focus {
     outline: none;
   }
   .film-name:focus-within {
-    box-shadow: 0 0 0 4px var(--color-blush);
+    box-shadow:
+      inset 0 0 0 2px var(--color-sol),
+      0 0 34px rgb(255 170 90 / 0.35);
   }
   .film-name .cta {
-    --cta-bg: #0f172a;
-    --cta-ink: #fff;
     min-height: 54px;
     padding-inline: 20px;
     border-radius: 9px;
@@ -339,7 +367,7 @@ const captions = [
     max-width: 30rem;
     margin-top: 22px;
     font-weight: 700;
-    color: var(--color-mint);
+    color: var(--color-sol);
   }
   .film[data-live] .film-captions {
     position: absolute;
@@ -371,7 +399,7 @@ const captions = [
     transition: transform 0.9s var(--ease-out);
   }
   .film[data-live] .film-caption h2 span {
-    font-stretch: 62%;
+    font-stretch: 100%;
     transition: font-stretch 1s var(--ease-out) 0.05s;
   }
   .film[data-live] .film-caption[data-on] {
@@ -397,69 +425,82 @@ const captions = [
     padding-block: 72px;
   }
 
-  /* --- Clock ------------------------------------------------------------------ */
-  .film-clock {
+  /* --- The visitor's star ------------------------------------------------------ */
+  .film-pin {
     display: none;
   }
-  .film[data-live] .film-clock {
+  .film[data-live] .film-pin {
     position: absolute;
-    inset: auto 0 clamp(20px, 4.5vh, 44px);
-    z-index: 2;
+    top: 0;
+    left: 0;
+    z-index: 1;
     display: flex;
-    align-items: baseline;
-    gap: 28px;
-    opacity: 0;
-    transition: opacity 0.4s;
+    align-items: center;
+    gap: 9px;
+    font-size: clamp(15px, 1.15vw, 19px);
     font-weight: 700;
-    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    text-shadow: 0 0 12px var(--color-void), 0 0 4px var(--color-void);
+    opacity: 0;
+    transition: opacity 0.5s;
     pointer-events: none;
+    will-change: transform;
   }
-  .film[data-live] .film-clock[data-on] {
+  .film[data-live] .film-pin[data-on] {
     opacity: 1;
   }
-  .film-clock b {
-    font-size: 38px;
-    font-weight: 800;
-    font-stretch: 80%;
-    letter-spacing: -0.02em;
+  /* A ring round the star, and a line to the name */
+  .film-pin i {
+    position: relative;
+    width: 58px;
+    height: 26px;
+    margin-left: -13px;
   }
-  .film-clock i {
-    font-style: normal;
+  .film-pin i::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 26px;
+    border: 1.5px solid var(--color-sol);
+    border-radius: 50%;
   }
-  .film-orders {
-    color: var(--color-mint);
+  /* Near the right edge the name goes on the other side */
+  .film-pin[data-flip] {
+    flex-direction: row-reverse;
+  }
+  .film-pin[data-flip] i {
+    margin: 0 -13px 0 0;
+    rotate: 180deg;
+  }
+  .film-pin i::after {
+    content: '';
+    position: absolute;
+    top: 12px;
+    left: 26px;
+    right: 0;
+    height: 1.5px;
+    background: var(--color-sol);
   }
 
-  .film-fade {
+  .film-shade {
     position: absolute;
     inset: 0;
     z-index: 1;
-    background: linear-gradient(180deg, var(--sky) 40px, transparent 128px);
+    background: radial-gradient(75% 90% at 12% 52%, rgb(4 5 11 / 0.72) 20%, transparent 72%);
     opacity: 0;
     pointer-events: none;
   }
-  .film-fade-low {
-    display: none;
-  }
-  .film:not([data-live]) :is(.film-fade, .film-scrim) {
+  .film:not([data-live]) .film-shade {
     display: none;
   }
   .film:not([data-live]) .film-hero {
     margin-top: 32px;
   }
-  .film-scrim {
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    background: linear-gradient(90deg, #0d1330 12%, rgb(13 19 48 / 0.72) 32%, transparent 52%);
-    opacity: 0;
-    pointer-events: none;
-  }
   .film-flood {
     position: absolute;
     inset: 0;
     z-index: 3;
-    background: var(--color-blush);
+    background: var(--color-void);
     opacity: 0;
     pointer-events: none;
   }
@@ -467,7 +508,10 @@ const captions = [
   /* Short laptop screens */
   @media (min-width: 1000px) and (max-height: 780px) {
     .hero-line-a {
-      font-size: min(20.4cqw, 33svh);
+      font-size: min(14.4cqw, 28svh);
+    }
+    .hero-line-b {
+      font-size: min(15.4cqw, 22svh);
     }
     .film-hero {
       padding-bottom: 22px;
@@ -480,37 +524,22 @@ const captions = [
     }
   }
 
-  /* Phones and upright tablets: a three-line poster, the shop under it, words at
-     the bottom (same query as `upright` in the script) */
+  /* Phones and upright tablets: a big two-line poster over the galaxy, words at
+     the bottom */
   @media (max-width: 760px), (max-width: 1000px) and (orientation: portrait) {
     .film[data-live] {
       --unit: 0.92svh;
     }
     .hero-line-a {
-      font-size: min(20.6cqw, 13svh);
+      font-size: min(15.2cqw, 13svh);
     }
     .hero-line-b {
-      display: block;
       width: auto;
-      margin-top: 0;
-      font-size: min(27cqw, 16svh);
-      font-stretch: 86%;
+      margin-top: calc(0.06em - var(--reach));
+      font-size: min(27cqw, 17svh);
     }
-    .hero-line-b .hero-word {
-      display: block;
-    }
-    .hero-line-b .hero-word + .hero-word {
-      margin-left: 0;
-      font-size: 38cqw;
-      line-height: 0.8;
-      font-stretch: 100%;
-    }
-    .film-fade-low {
-      display: block;
-      background: linear-gradient(0deg, var(--sky) 30%, transparent 46%);
-    }
-    .film-scrim {
-      background: linear-gradient(0deg, #0d1330 24%, rgb(13 19 48 / 0.7) 42%, transparent 58%);
+    .film-shade {
+      background: linear-gradient(0deg, rgb(4 5 11 / 0.9) 22%, rgb(4 5 11 / 0.55) 42%, transparent 58%);
     }
     .film-hero {
       padding-bottom: 38px;
@@ -538,7 +567,7 @@ const captions = [
     .film[data-live] .film-caption {
       top: auto;
       right: 20px;
-      bottom: 84px;
+      bottom: 78px;
       left: 20px;
       max-width: none;
       translate: 0 0;
@@ -563,14 +592,6 @@ const captions = [
       padding-right: 60px;
       font-size: 16px;
     }
-    .film[data-live] .film-clock {
-      bottom: 18px;
-      gap: 16px;
-      padding-right: 88px;
-    }
-    .film-clock b {
-      font-size: 30px;
-    }
   }
   /* Narrow phones: room for the whole placeholder */
   @media (max-width: 385px) {
@@ -589,17 +610,17 @@ const captions = [
 
 <script>
   import { ElasticLine, reducedMotion } from '../scripts/elastic';
-  import { bindName } from '../scripts/shop-state';
-  import { loadWorld, perform } from '../scripts/world/shared';
+  import { bindName, onShop, shopName } from '../scripts/shop-state';
+  import { loadCosmos, perform } from '../scripts/cosmos/shared';
 
   const film = document.querySelector<HTMLElement>('.film')!;
   const stage = film.querySelector<HTMLElement>('.film-stage')!;
   const title = film.querySelector<HTMLElement>('.hero-title')!;
   const heroCopy = film.querySelector<HTMLElement>('.film-hero')!;
   const still = reducedMotion();
-  const upright = matchMedia('(max-width: 760px), (max-width: 1000px) and (orientation: portrait)');
+  const phone = matchMedia('(max-width: 760px)');
 
-  // ---- The visitor's name goes on the sign ------------------------------------
+  // ---- The visitor's name goes on a star ------------------------------------
   const nameInput = film.querySelector<HTMLInputElement>('#hero-name')!;
   bindName(nameInput);
   film.querySelector('#film-name')!.addEventListener('submit', (e) => {
@@ -607,13 +628,18 @@ const captions = [
     document.querySelector('#contact')!.scrollIntoView();
   });
 
+  const pin = film.querySelector<HTMLElement>('.film-pin')!;
+  let pinWidth = 0;
+  onShop((_, changed) => {
+    if (!('name' in changed)) return;
+    pin.querySelector('span')!.textContent = shopName();
+    pinWidth = pin.offsetWidth;
+  });
+
   // ---- Headline: letters stretch under the pointer --------------------------------
   let lines: ElasticLine[] = [];
-  const rows = [...film.querySelectorAll<HTMLElement>('.hero-line')];
   const buildLines = () => {
-    const [a, b] = rows;
-    const els = upright.matches ? [a, ...b.querySelectorAll<HTMLElement>('.hero-word')] : [a, b];
-    lines = els.map((el) => new ElasticLine(el, [...el.querySelectorAll<HTMLElement>('.hero-letter')]));
+    lines = [...film.querySelectorAll<HTMLElement>('.hero-line')].map((el) => new ElasticLine(el, [...el.querySelectorAll<HTMLElement>('.hero-letter')]));
   };
   let pointer: { x: number; line: number } | null = null;
   let amp = 0;
@@ -647,28 +673,14 @@ const captions = [
   for (const type of ['pointerleave', 'pointercancel'] as const) title.addEventListener(type, () => (pointer = null));
 
   // ---- Scroll position → the story ------------------------------------------------
-  const captions = [...film.querySelectorAll<HTMLElement>('.film-caption')].map((el) => ({
+  /** Words between *stars* are lit up (see .key in home.css) */
+const captions = [...film.querySelectorAll<HTMLElement>('.film-caption')].map((el) => ({
     el,
     from: Number(el.dataset.from),
     to: Number(el.dataset.to),
   }));
-  const clock = film.querySelector<HTMLElement>('.film-clock')!;
-  const time = document.getElementById('film-time')!;
-  const half = document.getElementById('film-half')!;
-  const scrim = film.querySelector<HTMLElement>('.film-scrim')!;
-  const [fade, low] = film.querySelectorAll<HTMLElement>('.film-fade');
+  const shade = film.querySelector<HTMLElement>('.film-shade')!;
   const flood = film.querySelector<HTMLElement>('.film-flood')!;
-  const orders = document.getElementById('film-orders')!;
-
-  /** Minutes after midnight at each point of the story */
-  const HOURS = [[0.4, 540], [2.5, 620], [3.4, 750], [4.4, 910], [5.3, 1025], [6.0, 1078], [6.4, 1086], [6.75, 1290], [7.3, 1574], [8.2, 1586]];
-  const minutesAt = (p: number) => {
-    let i = 0;
-    while (i < HOURS.length - 2 && p > HOURS[i + 1][0]) i++;
-    const [a, x] = HOURS[i];
-    const [b, y] = HOURS[i + 1];
-    return x + (y - x) * Math.min(1, Math.max(0, (p - a) / (b - a)));
-  };
 
   const words = (p: number) => {
     const hero = Math.min(1, p / 0.3);
@@ -678,34 +690,13 @@ const captions = [
     heroCopy.style.visibility = hero >= 1 ? 'hidden' : 'visible';
     for (const c of captions) c.el.toggleAttribute('data-on', p >= c.from && p < c.to);
 
-    // (The street's own caption says what time it is.)
-    clock.toggleAttribute('data-on', p > 0.42 && p < 7.9 && Math.abs(p - 6.33) > 0.42);
-    const m = Math.round(minutesAt(p));
-    const h = Math.floor(m / 60) % 24;
-    if (m !== minute) {
-      minute = m;
-      time.textContent = `${h % 12 || 12}:${String(m % 60).padStart(2, '0')}`;
-      half.textContent = h < 12 ? 'am' : 'pm';
-    }
-    if (p < 6.5) {
-      sold = 0;
-      orders.hidden = true;
-    }
-    // Not over the headline, and not under the street, whose caption is at the top
-    const shown = Math.min(1, Math.max(0, (p - 0.36) / 0.14));
-    fade.style.opacity = String(shown);
-    low.style.opacity = String(Math.min(shown, Math.max(0, Math.abs(p - 6.3) / 0.2 - 2)));
-    scrim.style.opacity = String(Math.min(1, Math.max(0, Math.min((p - 6.75) / 0.25, (7.84 - p) / 0.14))));
-    flood.style.opacity = String(Math.min(1, Math.max(0, (p - 7.82) / 0.14)));
+    shade.style.opacity = String(Math.min(1, Math.max(0, Math.min((p - 0.36) / 0.14, Math.abs(p - 6.3) / 0.2 - 1.6, Math.abs(p - 4.85) / 0.05 - 1))));
+    flood.style.opacity = String(Math.min(1, Math.max(0, (p - 7.9) / 0.12)));
   };
-  let sold = 0;
-  let minute = -1;
 
-  /** No 3D: an ordinary hero with the captions listed under it. */
+  /** No sky: an ordinary hero with the captions listed under it. */
   const plain = () => {
     delete film.dataset.live;
-    delete film.dataset.barClear;
-    dispatchEvent(new Event('bar:refresh'));
     lines.forEach((l) => l.draw(null, 0));
   };
 
@@ -715,7 +706,7 @@ const captions = [
     let width = innerWidth;
     addEventListener('resize', () => {
       // Phones fire "resize" when the address bar hides; only width matters there.
-      if (innerWidth === width && upright.matches) return;
+      if (innerWidth === width && phone.matches) return;
       width = innerWidth;
       buildLines();
     });
@@ -726,13 +717,13 @@ const captions = [
 
     // Let the page settle first; the headline is already up.
     if (!still) lines.forEach((l) => l.draw(null, 0, 0));
-    const [world, { skyAt }] = await Promise.all([loadWorld(), import('../scripts/world/world')]);
-    if (!world) {
+    const cosmos = await loadCosmos();
+    if (!cosmos) {
       plain();
+      // The page just got shorter: a link straight to a section has to be followed again.
+      if (location.hash.length > 1) document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' });
       return;
     }
-    // A link straight to a section was measured before this one had its height.
-    if (location.hash.length > 1) document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' });
 
     const stops: [number, number][] = JSON.parse(film.dataset.stops!);
     const total = stops[stops.length - 1][1];
@@ -747,19 +738,9 @@ const captions = [
       return p0 + ((p1 - p0) * (y - y0)) / (y1 - y0);
     };
     let p = where();
-    const headerCta = document.querySelector<HTMLElement>('.bar-cta');
-    let y = scrollY;
-    let sky = '';
-    world.onOrder = () => {
-      sold += 1;
-      orders.hidden = false;
-      orders.querySelector('b')!.textContent = String(sold);
-    };
-
-    perform(world, film.querySelector<HTMLElement>('.film-canvas')!, (dt, now) => {
+    const host = film.querySelector<HTMLElement>('.film-canvas')!;
+    perform(cosmos, host, (dt, now) => {
       const goal = where();
-      world.nudge((scrollY - y) * 0.004);
-      y = scrollY;
       const gap = goal - p;
       if (still || Math.abs(gap) > 3) {
         p = goal;
@@ -770,41 +751,30 @@ const captions = [
         const step = gap * (1 - Math.exp(-dt * 5));
         p += Math.max(-top * dt, Math.min(top * dt, step));
       }
-      const next = p > 7.92 ? '#FFB3DA' : skyAt(p);
-      if (next !== sky) {
-        sky = next;
-        // Set only where it's used: on a parent it would restyle everything inside, every frame.
-        film.style.backgroundColor = sky;
-        for (const el of [fade, low]) el.style.setProperty('--sky', sky);
-        headerCta?.style.setProperty('--bar-cta', sky);
-        // Once the pink floods in, the header's writing turns dark.
-        const ink = p > 7.92 ? '#0F172A' : '#FFFFFF';
-        if (film.dataset.barInk !== ink) {
-          film.dataset.barInk = ink;
-          dispatchEvent(new Event('bar:refresh'));
-        }
-      }
       if (!still) drawLines(dt, p);
       else title.style.visibility = p > 0.3 ? 'hidden' : 'visible';
       words(p);
-      world.film(p, dt, now);
-    });
-
-    // ---- Pointer: the view leans, the shop can be poked --------------------------------
-    let looked = 0;
-    stage.addEventListener('pointermove', (e) => {
-      if (e.pointerType !== 'mouse') return;
-      const x = (e.clientX / innerWidth) * 2 - 1;
-      const y = (e.clientY / innerHeight) * 2 - 1;
-      world.setPointer(x, y);
-      if (e.timeStamp - looked > 90) {
-        looked = e.timeStamp;
-        stage.style.cursor = world.hits(x, y) ? 'pointer' : '';
+      cosmos.film(p, dt, now);
+      const { spot } = cosmos;
+      const w = host.clientWidth;
+      const y = spot ? spot.y * host.clientHeight : 0;
+      // Not while the words are in the way (small phones)
+      const clear = p > 1 || y < heroCopy.offsetTop - 16 || innerWidth > 1000;
+      pin.toggleAttribute('data-on', spot !== null && (p < 0.38 || p > 7) && spot.x > 0.02 && spot.x < 0.98 && clear);
+      if (spot) {
+        const flip = spot.x * w + pinWidth + 16 > w;
+        pin.toggleAttribute('data-flip', flip);
+        const x = flip ? Math.max(12, spot.x * w - pinWidth) : spot.x * w;
+        pin.style.transform = `translate(${x}px, ${y}px) translateY(-50%)`;
       }
     });
+
+    // ---- Pointer: the view leans, and the star answers a click --------------------------------
+    stage.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'mouse') cosmos.setPointer((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1);
+    });
     stage.addEventListener('click', (e) => {
-      if ((e.target as HTMLElement).closest('a, button, input, form')) return;
-      if (p < 7.7 && world.hits((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1)) world.poke();
+      if (!(e.target as HTMLElement).closest('a, button, input, form')) cosmos.poke();
     });
   };
   run();

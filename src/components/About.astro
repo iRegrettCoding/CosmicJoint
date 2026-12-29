@@ -2,14 +2,12 @@
 import { Image } from 'astro:assets';
 import { site } from '../data/site';
 
-const looks = [
-  { bg: 'var(--color-brand)', ink: '#fff' },
-  { bg: 'var(--color-blush)', ink: '#0F172A' },
-];
 const initials = (name: string) => name.split(' ').map((w) => w[0]).join('');
 ---
 
-<section id="about" class="bg-ice text-ink" data-bar="light" aria-labelledby="about-title">
+<section id="about" class="sky-host" data-bar aria-labelledby="about-title">
+  <!-- A double star, one for each founder, drawn live -->
+  <div class="sky-back" aria-hidden="true"><div class="sky-view" id="about-sky"></div></div>
   <div class="wrap band">
     <div class="grid items-end gap-x-12 gap-y-7 lg:grid-cols-[1fr_minmax(0,28rem)]">
       <h2 id="about-title" class="head" data-reveal>Two founders. Zero <span class="wide">salespeople.</span></h2>
@@ -21,21 +19,21 @@ const initials = (name: string) => name.split(' ').map((w) => w[0]).join('');
 
     <ul class="people">
       {
-        site.founders.map((f, i) => (
-          <li style={`--bg:${looks[i % 2].bg};--fg:${looks[i % 2].ink}`}>
+        site.founders.map((f) => (
+          <li>
+            <div class="face"><div class="sun">
             {f.photo ? (
               <Image
                 src={f.photo}
                 alt={f.photoAlt ?? `Photo of ${f.name}`}
                 widths={[480, 800, 1200]}
-                sizes="(max-width: 760px) 100vw, 45vw"
-                class="face object-cover"
+                sizes="(max-width: 760px) 60vw, 30vw"
+                class="photo"
               />
             ) : (
-              <div class="face mono" aria-hidden="true">
-                <span>{initials(f.name)}</span>
-              </div>
+              <span class="mono" aria-hidden="true">{initials(f.name)}</span>
             )}
+            </div></div>
             <div class="bio">
               <h3>{f.name}</h3>
               <p class="mt-1 font-bold">{f.role}</p>
@@ -53,36 +51,49 @@ const initials = (name: string) => name.split(' ').map((w) => w[0]).join('');
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: clamp(20px, 3vw, 48px);
-    margin-top: clamp(44px, 8vh, 88px);
+    margin-top: clamp(10px, 3vh, 40px);
   }
   .face {
-    width: 100%;
-    aspect-ratio: 16 / 11;
-    border-radius: 14px;
-    background: var(--bg);
-    color: var(--fg);
+    display: grid;
+    place-items: center;
+    padding-block: clamp(30px, 5vw, 70px);
   }
-  .mono {
+  /* The sky draws a star exactly behind this circle */
+  .sun {
     container-type: inline-size;
     display: grid;
     place-items: center;
-    overflow: hidden;
+    width: clamp(190px, 21vw, 330px);
+    aspect-ratio: 1;
+    border-radius: 50%;
   }
-  .mono span {
-    font-size: 62cqw;
+  .photo {
+    width: 82%;
+    height: 82%;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+  .mono {
+    font-size: 54cqw;
     font-weight: 900;
     font-stretch: 62%;
     line-height: 0.7;
-    letter-spacing: -0.05em;
+    letter-spacing: -0.04em;
+    color: var(--color-void);
     transition: font-stretch 0.8s var(--ease-out);
   }
+  /* Without the drawn sky, a simple one */
+  .people[data-plain] .sun {
+    background: radial-gradient(circle at 40% 35%, #fff0cf, var(--color-sol) 45%, #c4602a);
+    box-shadow: 0 0 80px rgb(255 160 80 / 0.6);
+  }
   @media (hover: hover) {
-    li:hover .mono span {
-      font-stretch: 108%;
+    li:hover .mono {
+      font-stretch: 100%;
     }
   }
   .bio {
-    padding-top: 24px;
+    padding-top: 10px;
   }
   .bio h3 {
     font-size: clamp(32px, 3.4vw, 52px);
@@ -98,3 +109,27 @@ const initials = (name: string) => name.split(' ').map((w) => w[0]).join('');
     }
   }
 </style>
+
+<script>
+  import { loadCosmos, perform } from '../scripts/cosmos/shared';
+
+  const suns = [...document.querySelectorAll<HTMLElement>('.people .sun')];
+  loadCosmos().then((cosmos) => {
+    const host = document.querySelector<HTMLElement>('#about-sky')!;
+    if (!cosmos) {
+      document.querySelector<HTMLElement>('.people')!.dataset.plain = '';
+      return;
+    }
+    perform(cosmos, host, (dt, time) => {
+      const h = host.getBoundingClientRect();
+      cosmos.pair(
+        suns.map((s) => {
+          const r = s.getBoundingClientRect();
+          return { x: r.left + r.width / 2 - h.left, y: r.top + r.height / 2 - h.top, r: r.width / 2 };
+        }),
+        dt,
+        time,
+      );
+    });
+  });
+</script>

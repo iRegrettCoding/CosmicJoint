@@ -1,0 +1,290 @@
+---
+/**
+ * Our work: websites we've built, each on a computer and a phone.
+ * To add a project, add it to `works` in src/data/site.ts.
+ */
+import { Image } from 'astro:assets';
+import { site } from '../data/site';
+import Arrow from './icons/Arrow.astro';
+---
+
+<section id="work" class="work" data-bar aria-labelledby="work-title">
+  <div class="wrap work-head">
+    <h2 id="work-title" class="head" data-reveal>Step inside <span class="wide">our work.</span></h2>
+    <p class="lead" data-reveal>Don't take our word for it. See what we build.</p>
+  </div>
+
+  {
+    site.works.map((w) => (
+      <article class="piece" style={`--glow:${w.glow}`}>
+        <div class="wrap piece-in">
+          <div class="piece-words">
+            <div class="piece-name">
+              <h3>{w.name}</h3>
+              <p class="piece-kind">{w.kind}</p>
+            </div>
+            <p class="piece-line">{w.line}</p>
+            <ul>
+              {w.features.map((f) => (
+                <li>{f}</li>
+              ))}
+            </ul>
+            {w.url ? (
+              <a href={w.url} class="cta" target="_blank" rel="noopener" aria-label={`Visit the ${w.name} website`}>
+                Visit the site <Arrow />
+              </a>
+            ) : (
+              <p class="piece-soon">Going live soon</p>
+            )}
+            {w.note && <p class="piece-note">{w.note}</p>}
+          </div>
+
+          <div class="piece-screens" data-reveal>
+            <Image class="screen screen-wide" src={w.desktop} alt={`The ${w.name} website on a computer`} widths={[720, 1080, 1440, 2000]} sizes="(max-width: 860px) 92vw, min(58vw, 1000px)" quality={75} />
+            <Image class="screen screen-phone" src={w.phone} alt={`The ${w.name} website on a phone`} widths={[390, 640, 860]} sizes="(max-width: 860px) 40vw, 240px" quality={75} />
+          </div>
+        </div>
+      </article>
+    ))
+  }
+
+  <div class="wrap next">
+    <p class="next-line">Next up: <b id="next-name">your business.</b></p>
+    <a href="#contact" class="cta">Get a free demo <Arrow /></a>
+  </div>
+</section>
+
+<style>
+  .work {
+    overflow-x: clip;
+  }
+  .work-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    align-items: end;
+    gap: 20px clamp(28px, 5vw, 90px);
+    padding-top: clamp(88px, 13vh, 160px);
+  }
+
+  /* --- One project ------------------------------------------------------- */
+  .piece {
+    margin-top: clamp(48px, 9vh, 96px);
+  }
+  .piece + .piece {
+    margin-top: clamp(110px, 18vh, 200px);
+  }
+  .piece-in {
+    display: grid;
+    grid-template-columns: minmax(250px, 1fr) auto;
+    align-items: center;
+    gap: clamp(28px, 4vw, 72px);
+  }
+  /* Above the light and shadow of the screens */
+  .piece-words {
+    position: relative;
+    z-index: 1;
+  }
+  .piece h3 {
+    font-size: clamp(44px, 5.4vw, 88px);
+    font-weight: 800;
+    font-stretch: 84%;
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+  }
+  .piece-kind {
+    margin-top: 10px;
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--color-sol);
+  }
+  .piece-line {
+    margin-top: 18px;
+    max-width: 24em;
+    font-size: 18px;
+    font-weight: 500;
+    text-wrap: pretty;
+  }
+  .piece ul {
+    margin-top: 18px;
+    font-weight: 700;
+  }
+  .piece li {
+    padding-block: 7px;
+    border-top: 1px solid rgb(174 190 235 / 0.24);
+  }
+  .piece .cta {
+    margin-top: 22px;
+  }
+  .piece-soon {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    margin-top: 22px;
+    font-weight: 700;
+  }
+  /* A star that hasn't quite lit yet */
+  .piece-soon::before {
+    content: '';
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--color-sol);
+    box-shadow: 0 0 14px 3px rgb(255 170 90 / 0.7);
+    animation: kindle 2.6s ease-in-out infinite alternate;
+  }
+  @keyframes kindle {
+    from {
+      opacity: 0.35;
+      scale: 0.7;
+    }
+  }
+  .piece-note {
+    margin-top: 12px;
+    font-size: 16px;
+    color: var(--color-dim);
+  }
+
+  /* --- Its screens ------------------------------------------------------- */
+  .piece-screens {
+    position: relative;
+    width: min(62vw, 1000px);
+    margin-right: 20px;
+  }
+  /* The website's own colour, spilling into space */
+  .piece-screens::before {
+    content: '';
+    position: absolute;
+    inset: -16% -14%;
+    background: radial-gradient(closest-side, var(--glow), transparent);
+    opacity: 0.75;
+    pointer-events: none;
+  }
+  .piece-screens :global(.screen) {
+    position: relative;
+    display: block;
+    height: auto;
+  }
+  .piece-screens :global(.screen-wide) {
+    width: 100%;
+    border-radius: 12px;
+    box-shadow:
+      0 0 0 1px rgb(200 214 255 / 0.3),
+      0 40px 90px -20px rgb(0 0 0 / 0.9);
+  }
+  .piece-screens :global(.screen-phone) {
+    position: absolute;
+    right: -20px;
+    bottom: -30px;
+    width: 23%;
+    border-radius: 20px;
+    box-shadow:
+      0 0 0 5px #0a0d18,
+      0 0 0 6px rgb(200 214 255 / 0.45),
+      0 30px 70px 6px rgb(0 0 0 / 0.85);
+  }
+  /* --- And then theirs --------------------------------------------------- */
+  .next {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px 48px;
+    position: relative;
+    z-index: 1;
+    padding-top: clamp(72px, 12vh, 120px);
+  }
+  .next-line {
+    min-width: 0;
+    font-size: clamp(32px, 4.4vw, 68px);
+    font-weight: 800;
+    font-stretch: 78%;
+    line-height: 1;
+    letter-spacing: -0.025em;
+    word-spacing: 0.07em;
+    overflow-wrap: anywhere;
+  }
+  .next-line b {
+    font-weight: inherit;
+    color: var(--color-sol);
+  }
+
+  /* On computers the heading and the first project fit on one screen together */
+  @media (min-width: 861px) {
+    .work-head {
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: baseline;
+      padding-top: 104px;
+    }
+    .work-head .head {
+      font-size: min(5.8vw, 92px, 12svh);
+      white-space: nowrap;
+    }
+    .work-head .wide {
+      display: inline;
+    }
+    .work-head .lead {
+      text-align: right;
+    }
+    .piece {
+      margin-top: clamp(20px, 4svh, 44px);
+    }
+    .piece h3 {
+      font-size: min(5.4vw, 88px, 11svh);
+    }
+    .piece-line {
+      margin-top: min(18px, 2svh);
+    }
+    .piece ul {
+      margin-top: min(18px, 2svh);
+    }
+    .piece li {
+      padding-block: min(7px, 0.75svh);
+    }
+    .piece-soon,
+    .piece .cta {
+      margin-top: min(22px, 2.4svh);
+    }
+    /* What's left under the menu and heading, as a 16:10 picture */
+    .piece-screens {
+      width: min(58vw, 1000px, max(520px, (100svh - 104px - min(5.8vw, 92px, 12svh) - clamp(20px, 4svh, 44px) - 56px) * 1.6));
+    }
+  }
+  /* Room for the floating buttons, where the margin doesn't leave it */
+  @media (min-width: 861px) and (max-width: 1700px) {
+    .piece-screens {
+      margin-right: 62px;
+    }
+  }
+  @media (max-width: 860px) {
+    .work-head,
+    .piece-in {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    /* The screens first. The phone hangs below the computer, beside the name. */
+    .piece-in {
+      gap: 22px;
+    }
+    .piece-screens {
+      order: -1;
+      width: 100%;
+      margin: 0;
+    }
+    .piece-screens :global(.screen-phone) {
+      right: 6px;
+      bottom: -124px;
+      width: 37%;
+      border-radius: 16px;
+    }
+    .piece-name {
+      min-height: 122px;
+      padding-right: 42%;
+    }
+  }
+</style>
+
+<script>
+  import { onShop } from '../scripts/shop-state';
+
+  const name = document.querySelector<HTMLElement>('#next-name')!;
+  onShop((shop) => (name.textContent = `${shop.name.trim() || 'your business'}.`));
+</script>

@@ -28,6 +28,15 @@
   unicode-range: U+D, U+20-7E, U+A0-FF, U+131, U+152-153, U+2BC, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308-309, U+323, U+2009, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF;
 }
 
+/* Unbounded, for the CosmicJoint name only: one weight, just letters and figures (under 10 KB) */
+@font-face {
+  font-family: 'Unbounded Logo';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('../assets/fonts/unbounded-logo.woff2') format('woff2');
+}
+
 /*
   One typeface throughout: Archivo, a variable font whose letters can be
   squeezed (62%) or stretched (125%). Headings are set condensed, with one key
@@ -39,8 +48,7 @@
 
 /* Text sized by script: a transition here would throw off the measurements */
 .hero-letter,
-#worth-total,
-.s-name span {
+#worth-total {
   transition-property: none;
 }
 
@@ -92,7 +100,16 @@ body {
   text-wrap: pretty;
 }
 
-/* Buttons: solid, square-shouldered, the label widens on hover */
+/* The words that matter: heavier, and lit by our star */
+.key {
+  font-weight: 800;
+  color: var(--color-sol);
+  text-shadow:
+    0 0 22px rgb(255 160 80 / 0.6),
+    0 0 6px var(--color-void);
+}
+
+/* Buttons: solid starlight that flares on hover */
 .cta {
   display: inline-flex;
   align-items: center;
@@ -101,14 +118,15 @@ body {
   min-height: 56px;
   padding: 0 26px;
   border-radius: 8px;
-  background: var(--cta-bg);
-  color: var(--cta-ink);
+  background: var(--cta-bg, var(--color-star));
+  color: var(--cta-ink, var(--color-void));
   font-size: 18px;
   font-weight: 700;
   white-space: nowrap;
   cursor: pointer;
   transition:
     scale 0.25s var(--ease-out),
+    box-shadow 0.35s,
     background-color 0.2s,
     color 0.2s;
 }
@@ -116,9 +134,15 @@ body {
   transition: translate 0.35s var(--ease-out);
 }
 .cta:hover {
-  color: var(--cta-ink);
+  color: var(--cta-ink, var(--color-void));
 }
 @media (hover: hover) {
+  /* Buttons light up like stars */
+  .cta:hover {
+    box-shadow:
+      0 0 0 4px rgb(255 194 122 / 0.28),
+      0 0 44px rgb(255 170 90 / 0.6);
+  }
   .cta:hover svg {
     translate: 6px 0;
   }
@@ -150,4 +174,53 @@ body {
   to {
     background-size: 100% 2px;
   }
+}
+
+/* Panels floating in space: dark glass with a lit upper edge */
+.glass {
+  background: linear-gradient(180deg, rgb(26 34 66 / 0.72), rgb(10 14 30 / 0.78));
+  box-shadow:
+    inset 0 1.5px 0 rgb(200 214 255 / 0.32),
+    inset 0 0 0 1px rgb(160 182 255 / 0.16),
+    0 30px 60px -20px rgb(0 0 0 / 0.7);
+}
+
+/* A section with the drawn sky behind it: the sky stays put while the words pass */
+.sky-host {
+  position: relative;
+  overflow: clip;
+}
+.sky-back {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.sky-view {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  max-height: 100%;
+}
+/* Its edges melt into the page */
+.sky-back::before,
+.sky-back::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  height: 18vh;
+  background: linear-gradient(180deg, var(--color-void), transparent);
+}
+.sky-back::after {
+  inset: auto 0 0;
+  background: linear-gradient(0deg, var(--color-void), transparent);
+}
+.sky-view canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.sky-host > .wrap {
+  position: relative;
+  z-index: 2;
 }

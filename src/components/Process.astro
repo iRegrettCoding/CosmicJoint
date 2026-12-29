@@ -1,7 +1,7 @@
 ---
 import { site } from '../data/site';
 
-/** How it works, printed as a till receipt: nothing to pay until the tear line. */
+/** How it works, as a flight path: a probe follows it as you scroll. Nothing to pay until the line. */
 const free = [
   { title: 'We talk', text: 'You tell us what you sell and who buys it.' },
   { title: 'We build your demo', text: 'A working site, usually in 2 to 3 days.' },
@@ -13,7 +13,8 @@ const paid = [
 ];
 ---
 
-<section id="process" class="bg-ice text-ink" data-bar="light" aria-labelledby="process-title">
+<section id="process" class="process" data-bar aria-labelledby="process-title">
+  <div class="rim" aria-hidden="true"><i></i></div>
   <div class="wrap band process-grid">
     <div class="process-head">
       <h2 id="process-title" class="head" data-reveal>See it first. Then decide if it's worth <span class="wide">paying for.</span></h2>
@@ -23,51 +24,70 @@ const paid = [
       </p>
     </div>
 
-    <div class="till" id="till">
-      <div class="slot" aria-hidden="true"></div>
-      <div class="paper-window">
-        <div class="paper">
-          <p class="paper-name">{site.name}</p>
-          <p class="text-center">{site.location}</p>
-          <ol class="mt-6">
-            {
-              free.map((s) => (
-                <li class="line">
-                  <span>
-                    <b>{s.title}</b>
-                    <br />
-                    {s.text}
-                  </span>
-                  <span class="cost">$0</span>
-                </li>
-              ))
-            }
-          </ol>
-          <p class="sum"><span>To pay so far</span><span>$0</span></p>
-          <p class="tear"><span>Only if you say yes</span></p>
-          <ol start={free.length + 1}>
-            {
-              paid.map((s) => (
-                <li class="line">
-                  <span>
-                    <b>{s.title}</b>
-                    <br />
-                    {s.text}
-                  </span>
-                  <span class="cost cost-small">{s.cost}</span>
-                </li>
-              ))
-            }
-          </ol>
-          <p class="mt-7 text-center font-bold">Thank you for looking first.</p>
-        </div>
-      </div>
+    <div class="flight glass" id="flight">
+      <span class="route" aria-hidden="true"><i></i></span>
+      <span class="probe" aria-hidden="true"></span>
+      <p class="flight-name">{site.name}</p>
+      <p class="flight-place">{site.location}</p>
+      <ol>
+        {
+          free.map((s) => (
+            <li class="stop">
+              <span>
+                <b>{s.title}</b>
+                {s.text}
+              </span>
+              <span class="cost">$0</span>
+            </li>
+          ))
+        }
+      </ol>
+      <p class="sum"><span>To pay so far</span><span>$0</span></p>
+      <p class="edge"><span>Only if you say yes</span></p>
+      <ol start={free.length + 1}>
+        {
+          paid.map((s) => (
+            <li class="stop stop-paid">
+              <span>
+                <b>{s.title}</b>
+                {s.text}
+              </span>
+              <span class="cost cost-small">{s.cost}</span>
+            </li>
+          ))
+        }
+      </ol>
+      <p class="thanks">Thank you for looking first.</p>
     </div>
   </div>
 </section>
 
 <style>
+  .process {
+    position: relative;
+    overflow: clip;
+  }
+  /* The rim of a cold blue world we're leaving */
+  .rim {
+    position: absolute;
+    inset: 0;
+    mask: linear-gradient(#000 62%, transparent);
+  }
+  .rim i {
+    position: absolute;
+    left: -58vw;
+    bottom: -112vw;
+    width: 140vw;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle at 62% 6%, #16325f, #08122a 26%, var(--color-void) 48%);
+    box-shadow:
+      inset -10px 26px 70px -10px rgb(150 195 255 / 0.85),
+      0 0 40px rgb(120 175 255 / 0.55),
+      0 0 170px rgb(80 140 255 / 0.4);
+  }
   .process-grid {
+    position: relative;
     display: grid;
     grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
     gap: clamp(48px, 6vw, 112px);
@@ -81,142 +101,191 @@ const paid = [
     font-size: clamp(46px, 6.6vw, 108px);
   }
 
-  .till {
-    width: 100%;
-    max-width: 470px;
-    margin-inline: auto;
-  }
-  .slot {
+  .flight {
+    --rail: 40px;
     position: relative;
-    z-index: 1;
-    height: 26px;
-    border-radius: 13px;
-    background: var(--color-brand);
-  }
-  .slot::after {
-    content: '';
-    position: absolute;
-    inset: 9px 18px;
-    border-radius: 4px;
-    background: #0b1a45;
-  }
-  .paper-window {
-    margin: -13px 24px 0;
-    overflow: hidden;
-  }
-  .paper {
-    padding: 48px clamp(20px, 7%, 34px) 44px;
-    background: #fff;
-    color: #0f172a;
-    font-size: 16px;
+    width: 100%;
+    max-width: 540px;
+    margin-inline: auto;
+    padding: clamp(28px, 3vw, 44px) clamp(20px, 2.6vw, 38px) clamp(30px, 3vw, 44px) calc(clamp(20px, 2.6vw, 38px) + var(--rail));
+    border-radius: 26px;
+    font-size: 17px;
     line-height: 1.4;
-    /* Torn edge */
-    --z: 9px;
-    mask:
-      linear-gradient(#000 0 0) top / 100% calc(100% - var(--z)) no-repeat,
-      conic-gradient(from -45deg at 50% 100%, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(var(--z) * 2) var(--z) repeat-x;
   }
-  .paper-name {
+  .flight-name {
     font-family: var(--font-logo);
-    font-size: 30px;
-    font-weight: 700;
+    margin-bottom: 4px;
+    font-size: 25px;
+    letter-spacing: -0.045em;
     line-height: 1.1;
-    text-align: center;
   }
-  .line {
+  .flight-place {
+    margin-bottom: 20px;
+    color: var(--color-dim);
+  }
+
+  /* The route, and the probe flying down it */
+  .route,
+  .probe {
+    position: absolute;
+    left: calc(clamp(20px, 2.6vw, 38px) + 10px);
+  }
+  .route {
+    top: 56px;
+    bottom: 60px;
+    width: 2px;
+    background: repeating-linear-gradient(rgb(174 190 235 / 0.5) 0 3px, transparent 3px 10px);
+  }
+  .route i {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(transparent, var(--color-sol));
+    transform-origin: 50% 0;
+    transform: scaleY(var(--done, 1));
+  }
+  .probe {
+    top: 56px;
+    width: 14px;
+    height: 14px;
+    margin: -7px 0 0 -6px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow:
+      0 0 12px 3px var(--color-sol),
+      0 0 44px 10px rgb(255 160 80 / 0.55);
+  }
+
+  .stop {
+    position: relative;
     display: flex;
     justify-content: space-between;
     gap: 20px;
-    padding-block: 13px;
+    padding-block: 14px;
   }
-  .line b {
-    font-size: 20px;
+  /* Each step is a small world that lights up as the probe goes by */
+  .stop::before {
+    content: '';
+    position: absolute;
+    top: 17px;
+    left: calc(var(--rail) * -1 - 2px);
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 32% 28%, #ffe9c6, var(--color-sol) 36%, #a44a1d 76%, #46180a);
+    box-shadow: 0 0 20px rgb(255 170 90 / 0.6);
+    transition:
+      filter 0.6s,
+      box-shadow 0.6s,
+      scale 0.6s cubic-bezier(0.34, 1.7, 0.5, 1);
+  }
+  .stop:nth-child(2)::before {
+    background: radial-gradient(circle at 32% 28%, #ffe3f1, var(--color-nova) 36%, #a03c78 76%, #3c0f2c);
+  }
+  .stop-paid::before,
+  .stop-paid:nth-child(2)::before {
+    background: radial-gradient(circle at 32% 28%, #eef4ff, var(--color-ion) 36%, #2c4fae 76%, #0c1740);
+    box-shadow: 0 0 20px rgb(120 165 255 / 0.6);
+  }
+  .flight[data-armed] .stop:not([data-lit])::before {
+    filter: grayscale(1) brightness(0.45);
+    box-shadow: none;
+    scale: 0.72;
+  }
+  .stop b {
+    display: block;
+    font-size: 23px;
     font-weight: 800;
-    font-stretch: 88%;
+    font-stretch: 86%;
+    line-height: 1.15;
   }
   .cost {
     flex: none;
-    font-size: 22px;
+    font-size: 24px;
     font-weight: 800;
+    color: var(--color-sol);
   }
   .cost-small {
     font-size: 16px;
     line-height: 28px;
+    color: var(--color-ion);
   }
   .sum {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-    margin-top: 10px;
-    padding-top: 14px;
-    border-top: 3px solid;
+    margin-top: 12px;
+    padding-top: 16px;
+    border-top: 1.5px solid rgb(190 206 255 / 0.35);
     font-size: 21px;
     font-weight: 800;
   }
   .sum span:last-child {
-    font-size: 62px;
+    font-size: 72px;
     font-weight: 900;
     line-height: 1;
-    color: var(--color-stamp);
+    color: var(--color-sol);
+    text-shadow: 0 0 34px rgb(255 160 70 / 0.65);
   }
-  .tear {
+  /* The edge of the free part, like the edge of a solar system */
+  .edge {
     display: flex;
     align-items: center;
-    gap: 12px;
-    margin: 22px -40px 10px;
+    gap: 14px;
+    margin: 26px 0 12px;
     font-weight: 700;
-    color: #475569;
+    color: var(--color-ion);
   }
-  .tear::before,
-  .tear::after {
+  .edge::after {
     content: '';
     flex: 1;
-    border-top: 2px dashed #94a3b8;
+    height: 12px;
+    background: radial-gradient(circle, rgb(143 182 255 / 0.9) 1.2px, transparent 1.8px) 0 0 / 9px 7px;
+    mask: linear-gradient(90deg, #000 40%, transparent);
   }
-
-  /* Printing: the paper feeds out line by line, like a till */
-  .till[data-print='wait'] .paper {
-    transform: translateY(-101%);
-  }
-  .till[data-print='go'] .paper {
-    animation: feed 2.6s steps(26) both;
-  }
-  @keyframes feed {
-    from {
-      transform: translateY(-101%);
-    }
-    to {
-      transform: none;
-    }
+  .thanks {
+    margin-top: 24px;
+    font-weight: 700;
   }
 
   @media (max-width: 900px) {
+    .rim i {
+      left: -80vw;
+      bottom: -210vw;
+      width: 260vw;
+    }
     .process-grid {
       grid-template-columns: minmax(0, 1fr);
     }
     .process-head {
       position: static;
     }
-    .paper-window {
-      margin-inline: 12px;
+    .flight {
+      --rail: 34px;
     }
   }
 </style>
 
 <script>
   import { reducedMotion } from '../scripts/elastic';
+  import { onScrollFrame } from '../scripts/frame';
 
-  const till = document.querySelector<HTMLElement>('#till')!;
-  // Only hide the paper if it's still out of sight, so nothing blinks.
-  if (!reducedMotion() && till.getBoundingClientRect().top > innerHeight) {
-    till.dataset.print = 'wait';
-    new IntersectionObserver(
-      ([entry], io) => {
-        if (!entry.isIntersecting) return;
-        till.dataset.print = 'go';
-        io.disconnect();
-      },
-      { rootMargin: '0px 0px -22% 0px' },
-    ).observe(till.querySelector('.slot')!);
+  const flight = document.querySelector<HTMLElement>('#flight')!;
+  if (!reducedMotion()) {
+    flight.dataset.armed = '';
+    const route = flight.querySelector<HTMLElement>('.route')!;
+    const trail = route.querySelector<HTMLElement>('i')!;
+    const probe = flight.querySelector<HTMLElement>('.probe')!;
+    const stops = [...flight.querySelectorAll<HTMLElement>('.stop')];
+    onScrollFrame(() => {
+      const r = route.getBoundingClientRect();
+      if (r.top > innerHeight * 1.2 || r.bottom < -100) return;
+      const done = Math.min(1, Math.max(0, (innerHeight * 0.66 - r.top) / r.height));
+      trail.style.setProperty('--done', done.toFixed(4));
+      probe.style.transform = `translateY(${done * r.height}px)`;
+      const at = r.top + done * r.height;
+      for (const s of stops) s.toggleAttribute('data-lit', s.getBoundingClientRect().top + 18 < at);
+    });
+  } else {
+    flight.querySelector<HTMLElement>('.probe')!.style.display = 'none';
   }
 </script>

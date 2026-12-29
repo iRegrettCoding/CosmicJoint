@@ -1,6 +1,4 @@
 ---
-import '@fontsource-variable/playfair-display'; // ShopFluence wordmark, "Quiet luxury"
-import '@fontsource-variable/fraunces'; // Two of the six designs in the styles section
 import archivo from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
 import '../styles/global.css';
 import '../styles/home.css';
@@ -23,10 +21,10 @@ const ogImage = new URL(site.seo.ogImage, Astro.site);
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    <meta name="theme-color" content="#2563EB" />
+    <meta name="theme-color" content="#04050B" />
 
-    <!-- One look for everybody: stops browsers applying a dark mode of their own -->
-    <meta name="color-scheme" content="only light" />
+    <!-- Space is dark for everybody -->
+    <meta name="color-scheme" content="dark" />
 
     <!-- The headline is the first thing people see, so fetch its font straight away -->
     <link rel="preload" href={archivo} as="font" type="font/woff2" crossorigin />
@@ -55,5 +53,8 @@ const ogImage = new URL(site.seo.ogImage, Astro.site);
   </head>
   <body>
     <slot />
+    <script>
+      addEventListener('load', () => setTimeout(() => document.documentElement.classList.add('is-loaded'), 100));
+    </script>
   </body>
 </html>

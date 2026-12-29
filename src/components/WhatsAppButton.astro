@@ -1,16 +1,18 @@
 ---
-import FloatingBag from './FloatingBag.astro';
+import FloatingWorld from './FloatingWorld.astro';
 import { site } from '../data/site';
 ---
 
 <!-- Opens WhatsApp when a number is set in site.ts; otherwise scrolls to the contact form -->
-<FloatingBag
+<FloatingWorld
   id="whatsapp"
   class="wa"
   href={site.whatsappUrl}
   label="Chat on WhatsApp"
   spoken="Chat with us on WhatsApp"
-  paper="var(--color-whatsapp)"
+  lit="#C9FFDD"
+  mid="#25D366"
+  dark="#0A5A31"
   external={site.whatsappUrl.startsWith('http')}
 >
   <path d="M3 21l1.700-5A8.500 8.500 0 1 1 8 19.300z"></path>
@@ -18,11 +20,11 @@ import { site } from '../data/site';
     d="M8.800 9.200c.3 2.700 2.700 5.100 5.400 5.400l1.300-1.400 1.900 1-.5 1.600c-3.700.4-8.700-4.600-8.300-8.300l1.600-.5 1 1.900z"
     fill="currentColor"
     stroke-width="1"
-    style="color:var(--glyph)"></path>
-</FloatingBag>
+    style="color:#04050B"></path>
+</FloatingWorld>
 
 <style is:global>
   .wa {
-    bottom: 16px;
+    bottom: 14px;
   }
 </style>

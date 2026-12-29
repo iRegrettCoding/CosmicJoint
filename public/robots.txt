@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 
 # Update this domain together with `site` in astro.config.mjs
-Sitemap: https://shopfluence.pages.dev/sitemap-index.xml
+Sitemap: https://shopfluence.souradipmaiti6.workers.dev/sitemap-index.xml

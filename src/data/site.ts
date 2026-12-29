@@ -8,6 +8,8 @@
  * Items marked [PLACEHOLDER] still need real details from the owner.
  */
 import type { ImageMetadata } from 'astro';
+import siyahiDesktop from '../assets/work/siyahi-desktop.webp';
+import siyahiPhone from '../assets/work/siyahi-phone.webp';
 
 // Founder photos: put the files in src/assets/ and import them here, e.g.
 //   import founder1Photo from '../assets/founder-1.jpg';
@@ -23,6 +25,25 @@ export interface Founder {
   photoAlt?: string;
   /** Text shown in the grey box until a photo is set */
   photoLabel?: string;
+}
+
+export interface Work {
+  name: string;
+  /** What kind of business it is */
+  kind: string;
+  /** One or two sentences on what the website does */
+  line: string;
+  features: string[];
+  /** The live website. While it's empty, the section says "Going live soon". */
+  url: string;
+  /** Small print, e.g. to say that a project is a sample */
+  note?: string;
+  /** The website's main colour, for the light around its screens */
+  glow: string;
+  /** A screenshot on a computer, 1440×900 (larger is fine, same shape) */
+  desktop: ImageMetadata;
+  /** Another part of it on a phone, 390×720 */
+  phone: ImageMetadata;
 }
 
 export interface Plan {
@@ -42,9 +63,7 @@ export interface FaqItem {
 // ---------------------------------------------------------------------------
 // Basics
 // ---------------------------------------------------------------------------
-/** The studio name in two parts: the logo shows the second part in blue. */
-const nameParts = ['Shop', 'Fluence'] as const;
-const name = nameParts.join('');
+const name = 'CosmicJoint';
 /** Short slogan, shown under the name in the header. */
 const tagline = 'Build. Grow. Sell.';
 const city = 'Kolkata';
@@ -69,7 +88,6 @@ const whatsappMessage = `Hi ${name}, I'd like a free demo website for my busines
 
 export const site = {
   name,
-  nameParts,
   tagline,
   city,
   country,
@@ -95,7 +113,7 @@ export const site = {
       'We design and build websites that turn visitors into orders, bookings and enquiries. You see a working demo first, and pay nothing until you like it.',
     /** Social share image in /public */
     ogImage: '/og-image.png',
-    ogImageAlt: `${name} — Websites built to sell. $0 until you like it.`,
+    ogImageAlt: `${name} — Outshine the galaxy. Your business is a star, and we build the website that makes it shine the brightest.`,
   },
 
   // -------------------------------------------------------------------------
@@ -109,6 +127,23 @@ export const site = {
     accessKey: 'YOUR_WEB3FORMS_ACCESS_KEY', // [PLACEHOLDER]
     subject: `New free demo request — ${name}`,
   },
+
+  // -------------------------------------------------------------------------
+  // Our work (websites we've built, newest first)
+  // -------------------------------------------------------------------------
+  works: [
+    {
+      name: 'Siyahi',
+      kind: 'Tattoo and piercing studio',
+      line: 'Dark, photo-led and sure of itself. Visitors price their own tattoo by size and style, then book it on WhatsApp.',
+      features: ['Live price calculator', 'Sideways gallery', 'WhatsApp booking'],
+      url: '', // [PLACEHOLDER] paste the link here once it's online
+      note: "A sample project: the studio is made up, the website isn't.",
+      glow: '#7d1a20',
+      desktop: siyahiDesktop,
+      phone: siyahiPhone,
+    },
+  ] satisfies Work[] as Work[],
 
   // -------------------------------------------------------------------------
   // Pricing (US dollars)

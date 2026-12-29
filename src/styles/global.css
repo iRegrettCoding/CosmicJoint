@@ -2,32 +2,27 @@
 
 /* Design tokens: every colour and font on the site. The page's own styles are in home.css. */
 @theme {
-  /* One typeface for everything (declared in home.css), and Playfair for the ShopFluence wordmark */
+  /* One typeface for everything, and a round one for the CosmicJoint name (both declared in home.css) */
   --font-sans: 'Archivo Variable', Archivo, system-ui, sans-serif;
   --font-display: 'Archivo Variable', Archivo, system-ui, sans-serif;
-  --font-logo: 'Playfair Display Variable', 'Playfair Display', Georgia, serif;
+  --font-logo: 'Unbounded Logo', 'Archivo Variable', Archivo, sans-serif;
 
   /* Styles below 761px are "phone" */
   --breakpoint-md: 47.5625rem;
 
-  /* Brand */
-  --color-brand: #2563eb; /* main blue */
-  --color-navy: #0f172a;
-  --color-stamp: #15803d; /* green */
+  /* Space, from the outside in */
+  --color-void: #04050b; /* the page */
+  --color-deep: #0b1022; /* panels */
+  --color-star: #f5f1e8; /* text: starlight, a little warm */
+  --color-dim: #aeb8d2; /* quiet text */
+
+  /* The colours things glow in */
+  --color-sol: #ffc27a; /* our star: links, highlights, what matters */
+  --color-nova: #ffb3da; /* pink of newborn stars */
+  --color-ion: #8fb6ff; /* young blue stars */
+  --color-ember: #ff7a45; /* old red ones */
+
   --color-whatsapp: #25d366;
-
-  /* The colour blocks the page is made of */
-  --color-ice: #e8efff;
-  --color-blush: #ffb3da;
-  --color-mint: #bff3d2;
-  --color-forest: #0c4a28;
-  --color-sun: #ffc94d;
-
-  /* Text */
-  --color-surface: #ffffff;
-  --color-ink: #0f172a; /* main text */
-  --color-brand-ink: #2563eb; /* blue text on light blocks */
-  --color-slate-300: #cbd5e1; /* quiet text on navy */
 
   /* A soft "settle" curve (the ease-soft utility) */
   --ease-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -36,11 +31,12 @@
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
+    background: var(--color-void);
+    color-scheme: dark;
   }
   body {
     margin: 0;
-    background: var(--color-surface);
-    color: var(--color-ink);
+    color: var(--color-star);
     font-family: var(--font-sans);
   }
   a {
@@ -54,18 +50,20 @@
     /* Tailwind's reset removes the browser's default bold */
     font-weight: 700;
   }
-
-  /* Clear focus ring for keyboard users; white where the background is dark */
-  :focus-visible {
-    outline: 2px solid var(--color-brand-ink);
-    outline-offset: 3px;
+  ::selection {
+    background: var(--color-sol);
+    color: var(--color-void);
   }
-  [data-on-dark] :focus-visible {
-    outline-color: #fff;
+
+  /* Clear focus ring for keyboard users */
+  :focus-visible {
+    outline: 2.5px solid var(--color-sol);
+    outline-offset: 4px;
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    html {
+    /* Once the page has loaded (Layout.astro), so a link straight to a section lands there at once */
+    html.is-loaded {
       scroll-behavior: smooth;
     }
   }
@@ -76,18 +74,20 @@
 @keyframes rise-in {
   from {
     opacity: 0;
-    transform: translateY(16px);
+    transform: translateY(22px);
+    filter: blur(7px);
   }
   to {
     opacity: 1;
     transform: none;
+    filter: none;
   }
 }
 .has-reveal [data-reveal]:not(.is-in) {
   opacity: 0;
 }
 .has-reveal [data-reveal].is-in {
-  animation: rise-in 0.7s var(--ease-soft) both;
+  animation: rise-in 0.9s var(--ease-soft) both;
 }
 
 @media (prefers-reduced-motion: reduce) {

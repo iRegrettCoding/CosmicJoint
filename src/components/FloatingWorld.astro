@@ -1,0 +1,136 @@
+---
+/**
+ * A floating button that is a small ringed planet. The label slides out on
+ * hover, keyboard focus or [data-peek]. The slot is the symbol on the planet
+ * (drawn in a 24×24 box).
+ */
+interface Props {
+  id: string;
+  href: string;
+  label: string;
+  /** Read out instead of the label, if it needs to say more */
+  spoken?: string;
+  /** The planet's colours: lit side, middle, shadow */
+  lit: string;
+  mid: string;
+  dark: string;
+  external?: boolean;
+  class?: string;
+}
+const { id, href, label, spoken = label, lit, mid, dark, external = false, class: className } = Astro.props;
+const ring = 'M9 45C3 52 5 56 12 55 25 53 46 42 56 30 63 21 61 16 52 18';
+---
+
+<a
+  id={id}
+  href={href}
+  aria-label={spoken}
+  class:list={['fw', className]}
+  style={`--lit:${lit};--mid:${mid};--dark:${dark}`}
+  {...external ? { target: '_blank', rel: 'noopener' } : {}}
+>
+  <span class="fw-label" aria-hidden="true"><span class="fw-clip"><span class="fw-tag">{label}</span></span></span>
+  <svg class="fw-world" viewBox="0 0 66 66" aria-hidden="true">
+    <defs>
+      <radialGradient id={`${id}-g`} cx="0.34" cy="0.28" r="0.85">
+        <stop offset="0" stop-color="var(--lit)"></stop>
+        <stop offset=".42" stop-color="var(--mid)"></stop>
+        <stop offset="1" stop-color="var(--dark)"></stop>
+      </radialGradient>
+    </defs>
+    <circle cx="33" cy="35" r="23" fill={`url(#${id}-g)`}></circle>
+    <svg class="fw-glyph" x="20" y="22" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#04050B" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round">
+      <slot />
+    </svg>
+    <path class="fw-ring" d={ring} fill="none" stroke="var(--lit)" stroke-width="2.6" stroke-linecap="round"></path>
+  </svg>
+</a>
+
+<style>
+  .fw {
+    --spring: cubic-bezier(0.34, 1.7, 0.5, 1);
+    --glide: cubic-bezier(0.16, 1, 0.3, 1);
+    position: fixed;
+    right: 14px;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .fw-world {
+    flex: none;
+    width: 68px;
+    height: 68px;
+    overflow: visible;
+    filter: drop-shadow(0 0 13px color-mix(in srgb, var(--mid) 75%, transparent));
+    transition:
+      translate 0.5s var(--spring),
+      scale 0.45s var(--spring);
+  }
+  .fw-ring {
+    transform-origin: 33px 35px;
+    transition: transform 0.6s var(--spring);
+  }
+  .fw-glyph {
+    overflow: visible;
+  }
+
+  /* The grid column opens from nothing to exactly the width of the words. */
+  .fw-label {
+    display: grid;
+    grid-template-columns: 0fr;
+    transition: grid-template-columns 0.5s var(--glide);
+  }
+  .fw-clip {
+    min-width: 0;
+    overflow: hidden;
+  }
+  .fw-tag {
+    display: block;
+    width: max-content;
+    margin-right: 6px;
+    padding: 9px 16px;
+    border-radius: 99px;
+    background: var(--color-star);
+    color: var(--color-void);
+    font-size: 16px;
+    font-weight: 800;
+    font-stretch: 88%;
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+
+  .fw:is(:focus-visible, [data-peek]) .fw-label {
+    grid-template-columns: 1fr;
+  }
+  .fw:focus-visible {
+    border-radius: 99px;
+  }
+  @media (hover: hover) {
+    .fw:hover .fw-label {
+      grid-template-columns: 1fr;
+    }
+    .fw:hover .fw-world {
+      translate: 0 -4px;
+      scale: 1.08;
+    }
+    .fw:hover .fw-ring {
+      transform: rotate(-16deg);
+    }
+  }
+  .fw:active .fw-world {
+    translate: 0 0;
+    scale: 0.86;
+    transition-duration: 0.08s;
+  }
+
+  @media (max-width: 760px) {
+    .fw {
+      right: 8px;
+    }
+    .fw-world {
+      width: 60px;
+      height: 60px;
+    }
+  }
+</style>
