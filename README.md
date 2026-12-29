@@ -68,14 +68,6 @@ Most of it is in one file, `src/data/site.ts`: name, city, WhatsApp number, emai
 
 The form opens WhatsApp with everything filled in. To get enquiries by email instead, create a free key at [Web3Forms](https://web3forms.com) and paste it into `accessKey` in `src/data/site.ts`.
 
-## Put it online with Cloudflare
-
-1. In the Cloudflare dashboard, open **Workers & Pages** and create a new application from this GitHub repository.
-2. Set the build command to `npm run build` and the deploy command to `npx wrangler deploy`.
-3. Deploy. Every push to `main` then updates the site.
-
-The `name` in `wrangler.jsonc` must match the project's name in Cloudflare.
-
 ## What it is built with
 
 | Part | Used |
