@@ -645,6 +645,8 @@ const captions = [
   let amp = 0;
   let at = 0.5;
   let age = 0;
+  /** How much the letters stretch by themselves. Fades to nothing on slow devices: redrawing them is costly. */
+  let restless = 1;
 
   const drawLines = (dt: number, p: number) => {
     age += dt;
@@ -658,7 +660,7 @@ const captions = [
       const t = Math.min(1, Math.max(0, (age - 0.1 - i * 0.12) / 1.1));
       const open = (1 - (1 - t) ** 4) * (1 - leave);
       const near = pointer ? 1 - Math.min(1, Math.abs(pointer.line - i) * 0.72) : 1;
-      const idle = age > 1.6 ? Math.min(1, (age - 1.6) / 2) * 0.42 : 0;
+      const idle = age > 1.6 ? Math.min(1, (age - 1.6) / 2) * 0.42 * restless : 0;
       if (amp > 0.02) line.draw(at, amp * near, open);
       else line.draw(0.5 + 0.62 * Math.sin(age * 0.55 + i * 1.7), idle, open);
       line.el.style.transform = `translateX(${(i % 2 ? 1 : -1) * leave ** 2 * 110}vw)`;
@@ -751,6 +753,7 @@ const captions = [...film.querySelectorAll<HTMLElement>('.film-caption')].map((e
         const step = gap * (1 - Math.exp(-dt * 5));
         p += Math.max(-top * dt, Math.min(top * dt, step));
       }
+      if (cosmos.tired) restless = Math.max(0, restless - dt);
       if (!still) drawLines(dt, p);
       else title.style.visibility = p > 0.3 ? 'hidden' : 'visible';
       words(p);

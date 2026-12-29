@@ -31,13 +31,17 @@ const onstage: (() => void)[] = [];
 
 /**
  * Draws into `host` for as long as it's on screen.
- * Slow frames lower the drawing resolution until things are smooth.
+ * Slow frames lower the drawing resolution, then the detail, until things are smooth.
+ * `draw` runs on every frame; the sky itself is painted at most every 10 ms, so
+ * 120 and 144 Hz screens paint every other frame and save half the battery.
  */
 export function perform(cosmos: Cosmos, host: HTMLElement, draw: (dt: number, time: number) => void) {
   let visible = false;
   let running = false;
   let before = 0;
   let slow = 0;
+  let since = 0;
+  let painted = 0;
 
   const frame = (now: number) => {
     // Stop when out of sight, or when another section has taken the canvas.
@@ -47,11 +51,14 @@ export function perform(cosmos: Cosmos, host: HTMLElement, draw: (dt: number, ti
     }
     const gap = (now - before) / 1000;
     before = now;
-    slow = gap > 0.027 && gap < 0.25 ? slow + 1 : Math.max(0, slow - 0.5);
+    // The first moments are always bumpy, and say nothing about the device.
+    if (now - since > 700) slow = gap > 0.027 ? slow + (gap > 0.09 ? 3 : 1) : Math.max(0, slow - 0.5);
     if (slow > 18) {
       slow = 0;
       cosmos.ease();
     }
+    cosmos.due = cosmos.stale || now - painted > 10;
+    if (cosmos.due) painted = now;
     // (The first frame's timestamp can be a hair before `before`.)
     draw(Math.min(0.05, Math.max(0, gap)), now / 1000);
     requestAnimationFrame(frame);
@@ -66,7 +73,8 @@ export function perform(cosmos: Cosmos, host: HTMLElement, draw: (dt: number, ti
     host.append(cosmos.canvas);
     fit();
     running = true;
-    before = performance.now();
+    before = since = performance.now();
+    slow = 0;
     requestAnimationFrame(frame);
   };
   new IntersectionObserver(([entry]) => {

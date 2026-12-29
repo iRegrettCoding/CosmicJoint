@@ -84,18 +84,20 @@ import Arrow from './icons/Arrow.astro';
     position: relative;
     z-index: 1;
   }
+  /* A level below the section's heading: smaller and gold, so the two never read as one title */
   .piece h3 {
-    font-size: clamp(44px, 5.4vw, 88px);
+    font-size: clamp(32px, 2.9vw, 46px);
     font-weight: 800;
-    font-stretch: 84%;
-    line-height: 0.95;
-    letter-spacing: -0.03em;
+    font-stretch: 100%;
+    line-height: 1;
+    letter-spacing: -0.025em;
+    color: var(--color-sol);
   }
   .piece-kind {
-    margin-top: 10px;
-    font-size: 19px;
-    font-weight: 700;
-    color: var(--color-sol);
+    margin-top: 8px;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--color-dim);
   }
   .piece-line {
     margin-top: 18px;
@@ -227,9 +229,6 @@ import Arrow from './icons/Arrow.astro';
     }
     .piece {
       margin-top: clamp(20px, 4svh, 44px);
-    }
-    .piece h3 {
-      font-size: min(5.4vw, 88px, 11svh);
     }
     .piece-line {
       margin-top: min(18px, 2svh);

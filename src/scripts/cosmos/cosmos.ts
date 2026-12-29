@@ -127,20 +127,32 @@ export interface Spot {
 
 export class Cosmos {
   private gl: GL;
-  private prog: Record<'stars' | 'galaxy' | 'glow' | 'nebula' | 'sun' | 'planet' | 'disc' | 'beam' | 'remnant' | 'hole' | 'ring' | 'line' | 'flare' | 'spark' | 'tally' | 'blit', Program>;
-  private quad: Mesh;
-  private starMesh: Mesh;
-  private galaxyMesh: Mesh;
-  private stripMesh: Mesh;
-  private circleMesh: Mesh;
-  private tallyMesh: Mesh;
-  private sparkMesh: Mesh;
+  private prog!: Record<'stars' | 'galaxy' | 'glow' | 'nebula' | 'sun' | 'planet' | 'disc' | 'beam' | 'remnant' | 'hole' | 'ring' | 'line' | 'flare' | 'spark' | 'tally' | 'blit', Program>;
+  private quad!: Mesh;
+  private starMesh!: Mesh;
+  private galaxyMesh!: Mesh;
+  private stripMesh!: Mesh;
+  private circleMesh!: Mesh;
+  private tallyMesh!: Mesh;
+  private sparkMesh!: Mesh;
   private sparkData = new Float32Array(420 * 8);
   private sparkCount = 0;
-  private soft: Layer;
-  private sign: { canvas: HTMLCanvasElement; texture: WebGLTexture };
+  private soft!: Layer;
+  private sign!: { canvas: HTMLCanvasElement; texture: WebGLTexture };
   private small: boolean;
   private ratio: number;
+  /** 1 = everything; lower on devices that stay slow even with fewer pixels */
+  private detail = 1;
+  private eased = 0;
+  /** True while the browser has taken the graphics memory back, until we've rebuilt */
+  private lost = false;
+  /** Set by shared.ts: whether this frame should be painted, or only waited for */
+  due = true;
+  /** The canvas was just cleared, so the next frame has to be painted */
+  stale = true;
+  private owed = 0;
+  /** Time since the last painted frame */
+  private passed = 0;
   private width = 1;
   private height = 1;
 
@@ -181,7 +193,31 @@ export class Cosmos {
     this.gl = gl;
     this.small = min(screen.width, screen.height) < 700;
     this.ratio = min(devicePixelRatio, this.small ? 1.6 : 1.75);
+    this.build();
 
+    // Phones short of memory take it back, often while the visitor is in another app.
+    canvas.addEventListener('webglcontextlost', (e) => {
+      e.preventDefault(); // asks to have it returned
+      this.lost = true;
+      canvas.style.visibility = 'hidden';
+    });
+    canvas.addEventListener('webglcontextrestored', async () => {
+      try {
+        this.build();
+        await this.prepare();
+        this.lost = false;
+        this.write();
+        this.stale = true;
+        canvas.style.visibility = '';
+      } catch {
+        // Taken away again meanwhile: the next return starts over.
+      }
+    });
+  }
+
+  /** Everything that lives in graphics memory. */
+  private build() {
+    const { gl } = this;
     const make = (vs: string, fs: string) => new Program(gl, vs, fs);
     this.prog = {
       stars: make(S.STARS_VS, S.STARS_FS),
@@ -238,9 +274,13 @@ export class Cosmos {
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   }
 
-  async ready() {
+  private async prepare() {
     await compiled(this.gl, Object.values(this.prog));
     for (const p of Object.values(this.prog)) p.use().unit('uN', 1).unit('uT', 0);
+  }
+
+  async ready() {
+    await this.prepare();
     onShop((_, changed) => {
       if ('name' in changed) this.write();
       if ('kind' in changed) this.grown.cloth = min(this.grown.cloth, 0.25);
@@ -311,6 +351,7 @@ export class Cosmos {
 
   /** Paints the visitor's name for the ring, as many times as fits. */
   private write() {
+    if (this.lost) return;
     const { gl } = this;
     const { canvas, texture } = this.sign;
     const ctx = canvas.getContext('2d')!;
@@ -373,13 +414,21 @@ export class Cosmos {
     this.height = max(1, h);
     this.canvas.width = Math.round(this.width * this.ratio);
     this.canvas.height = Math.round(this.height * this.ratio);
+    this.stale = true;
   }
 
-  /** Called when frames are slow: draw fewer pixels. */
+  /** Called when frames are slow: draw fewer pixels, and after that fewer stars and softer gas. */
   ease() {
-    if (this.ratio <= 0.75) return;
-    this.ratio = max(0.75, this.ratio * 0.82);
-    this.resize(this.width, this.height);
+    this.eased++;
+    if (this.ratio > 0.75) {
+      this.ratio = max(0.75, this.ratio * 0.82);
+      this.resize(this.width, this.height);
+    } else if (this.detail > 0.45) this.detail *= 0.8;
+  }
+
+  /** True on a device that has needed help twice: not a passing hiccup */
+  get tired() {
+    return this.eased > 1;
   }
 
   // ---- Camera ----------------------------------------------------------------------------------
@@ -421,6 +470,7 @@ export class Cosmos {
   // ---- Drawing ------------------------------------------------------------------------------------
   private softly(scale: number, draw: () => void) {
     const { gl, soft, canvas } = this;
+    scale *= this.detail;
     soft.size(canvas.width * scale, canvas.height * scale);
     soft.begin();
     draw();
@@ -521,18 +571,26 @@ export class Cosmos {
     }
   }
 
+  /** Moves things on. False when there's nothing to paint this frame. */
   private tick(dt: number, time: number) {
+    this.owed += dt;
+    if (this.lost || !this.due) return false;
+    dt = this.passed = min(0.05, this.owed);
+    this.owed = 0;
+    this.stale = false;
     this.time = this.still ? 40 : 40 + time;
     this.age += dt;
     const k = min(1, dt * 3.5);
     this.lean[0] += (this.pointer[0] - this.lean[0]) * k;
     this.lean[1] += (this.pointer[1] - this.lean[1]) * k;
     this.flare *= exp(-dt * 2.1);
+    return true;
   }
 
   // ---- The opening: the life of a star -------------------------------------------------------------------
   film(p: number, dt: number, time: number) {
-    this.tick(dt, time);
+    if (!this.tick(dt, time)) return;
+    dt = this.passed;
     const { gl } = this;
     let i = 0;
     while (i < SHOTS.length - 2 && p > SHOTS[i + 1].from) i++;
@@ -599,7 +657,7 @@ export class Cosmos {
     let big = 90;
     if (galaxy > 0.003) {
       this.see(this.prog.galaxy).set({ uFocus: focus, uScale: scale, uSpin: spin, uAlpha: galaxy * min(1, this.age / 1.2) });
-      this.galaxyMesh.draw(gl.POINTS);
+      this.galaxyMesh.draw(gl.POINTS, Math.round(this.galaxyMesh.count * this.detail));
       const at: V3 = [(home[0] - focus[0]) * scale, 0, (home[2] - focus[2]) * scale];
       heart = at;
       reach = lerp(0.46, 1, k);
@@ -693,7 +751,8 @@ export class Cosmos {
   private closing: Shot = { from: 0, to: 1, target: O, az: 24, el: 15, roll: -9, w: 10.4, h: 8, wide: [0.5, 0.5, 1, 1], tall: [0.5, 0.5, 1.04, 1.16] };
 
   finale(built: Built, dt: number, time: number) {
-    this.tick(dt, time);
+    if (!this.tick(dt, time)) return;
+    dt = this.passed;
     const g = this.grown;
     for (const k of Object.keys(g) as (keyof Built)[]) g[k] += ((built[k] ? 1 : 0) - g[k]) * (this.still ? 1 : 1 - exp(-dt * (k === 'open' ? 1.6 : 2.6)));
     this.aim(this.closing, this.closing, 0, this.still ? 0 : sin(time * 0.16) * 9, this.still ? 0 : 1.7);
@@ -724,7 +783,8 @@ export class Cosmos {
 
   // ---- The calculator: a star for every order ---------------------------------------------------------------
   orders(count: number, dt: number, time: number) {
-    this.tick(dt, time);
+    if (!this.tick(dt, time)) return;
+    dt = this.passed;
     this.tallied += (count - this.tallied) * (this.still ? 1 : 1 - exp(-dt * 2.4));
     if (abs(count - this.tallied) < 0.3) this.tallied = count;
     this.asp = this.width / this.height;
@@ -758,7 +818,8 @@ export class Cosmos {
   }
 
   worlds(spots: Spot[], dt: number, time: number) {
-    this.tick(dt, time);
+    if (!this.tick(dt, time)) return;
+    dt = this.passed;
     this.front(this.lean[0] * 0.05);
     const lit = norm(add(add([this.r[0] * -0.75, this.r[1] * -0.75, this.r[2] * -0.75], this.u, 0.5), this.f, -0.55));
     spots.forEach((s, i) => {
@@ -770,7 +831,8 @@ export class Cosmos {
 
   /** Two stars, with gas streaming between them. */
   pair(spots: Spot[], dt: number, time: number) {
-    this.tick(dt, time);
+    if (!this.tick(dt, time)) return;
+    dt = this.passed;
     this.front(this.lean[0] * 0.05);
     const [a, b] = spots.map((s) => this.spotToSpace(s));
     if (!a || !b) return;

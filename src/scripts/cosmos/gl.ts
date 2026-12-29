@@ -61,10 +61,17 @@ export class Program {
 
 /** Waits for shaders without freezing the page, where the browser can say how far it is. */
 export async function compiled(gl: GL, programs: Program[]) {
+  const pause = () => new Promise((r) => setTimeout(r, 16));
+  // Any question about a shader makes the page wait until the graphics chip has caught up with
+  // everything sent so far. A fence says when that is, without waiting.
+  const fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+  gl.flush();
+  for (let i = 0; fence && i < 200 && gl.getSyncParameter(fence, gl.SYNC_STATUS) === gl.UNSIGNALED; i++) await pause();
+  gl.deleteSync(fence);
   const ext = gl.getExtension('KHR_parallel_shader_compile');
   if (ext) {
     const busy = () => programs.some((p) => !gl.getProgramParameter(p.handle, ext.COMPLETION_STATUS_KHR));
-    for (let i = 0; i < 400 && busy(); i++) await new Promise((r) => setTimeout(r, 16));
+    for (let i = 0; i < 400 && busy(); i++) await pause();
   }
   for (const p of programs) p.check();
 }
